@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+:root {
+  /* Revozel Brand Palette */
+  --revozel-teal: #17645F;
+  --revozel-teal-hover: #124F4B;
+  --revozel-evergreen: #244C3B;
+  --revozel-evergreen-dark: #193629;
+  --revozel-sage: #789575;
+  --revozel-sage-soft: #A5C3AA;
+  --revozel-coral: #FF6845;
+  --revozel-coral-hover: #E85432;
+
+  /* Light Theme Surfaces */
+  --revozel-ivory: #F3EEE8;
+  --revozel-bg: #F7F8F5;
+  --revozel-pale-sage: #E5E8CE;
+  --revozel-surface: #FFFEFA;
+  --revozel-green-tint: #E8F0E6;
+
+  /* Typography */
+  --revozel-text: #24352B;
+  --revozel-text-secondary: #5B695D;
+  --revozel-text-muted: #7B857B;
+
+  /* Borders */
+  --revozel-border: #E0E2D6;
+  --revozel-border-strong: #CDD5C9;
+
+  /* Subtle Layered Elevation */
+  --shadow-xs: 0 1px 2px rgba(25, 54, 41, 0.04);
+  --shadow-card: 0 1px 2px rgba(25, 54, 41, 0.04), 0 4px 14px -6px rgba(25, 54, 41, 0.07);
+  --shadow-card-hover: 0 2px 6px rgba(25, 54, 41, 0.05), 0 14px 28px -12px rgba(25, 54, 41, 0.14);
+  --shadow-popover: 0 4px 12px rgba(25, 54, 41, 0.08), 0 16px 36px -10px rgba(25, 54, 41, 0.14);
+
+  /* Semantic Aliases */
+  --background: var(--revozel-bg);
+  --foreground: var(--revozel-text);
+  --card: var(--revozel-surface);
+  --card-foreground: var(--revozel-text);
+  --border: var(--revozel-border);
+  --primary: var(--revozel-teal);
+  --primary-foreground: #FFFEFA;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-teal: var(--revozel-teal);
+  --color-teal-hover: var(--revozel-teal-hover);
+  --color-evergreen: var(--revozel-evergreen);
+  --color-evergreen-dark: var(--revozel-evergreen-dark);
+  --color-sage: var(--revozel-sage);
+  --color-sage-soft: var(--revozel-sage-soft);
+  --color-coral: var(--revozel-coral);
+  --color-coral-hover: var(--revozel-coral-hover);
+  --color-ivory: var(--revozel-ivory);
+  --color-app-bg: var(--revozel-bg);
+  --color-pale-sage: var(--revozel-pale-sage);
+  --color-surface: var(--revozel-surface);
+  --color-green-tint: var(--revozel-green-tint);
+  --color-ink: var(--revozel-text);
+  --color-ink-secondary: var(--revozel-text-secondary);
+  --color-ink-muted: var(--revozel-text-muted);
+  --color-line: var(--revozel-border);
+  --color-line-strong: var(--revozel-border-strong);
+
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-heading), var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--revozel-bg);
+  color: var(--revozel-text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--revozel-bg);
+  color: var(--revozel-text);
+  overflow-x: clip;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading), var(--font-inter), system-ui, -apple-system, sans-serif;
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layered Card Surface Utility */
+.surface-card {
+  background-color: var(--revozel-surface);
+  border: 1px solid var(--revozel-border);
+  box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.surface-card-interactive:hover {
+  border-color: var(--revozel-border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.surface-popover {
+  box-shadow: var(--shadow-popover);
+}
+
+/* Hide scrollbars cleanly on horizontal mobile snap rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* iOS safe-area bottom inset helper */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--revozel-teal);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbar for desktop */
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--revozel-bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--revozel-border-strong);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--revozel-sage);
+  }
+}

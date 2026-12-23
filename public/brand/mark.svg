@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="Revozel mark">
+  <!-- Geometric folded/ribbon R monogram: Evergreen stem + Deep Teal loop + Muted Sage leg -->
+  <path d="M9 8.5C9 7.12 10.12 6 11.5 6H19V42H11.5C10.12 42 9 40.88 9 39.5V8.5Z" fill="#244C3B"/>
+  <path d="M19 6H27.5C34.4 6 39 10.3 39 16.5C39 22.1 35.2 26.2 29.2 27L19 28.4V19.6L26.8 18.6C28.8 18.3 29.8 17.5 29.8 16.4C29.8 15.1 28.7 14.3 26.7 14.3H19V6Z" fill="#17645F"/>
+  <path d="M20.2 26.2L29.6 24.9L39.6 39.1C40.6 40.4 39.6 42 38 42H30.2C29.3 42 28.5 41.5 28 40.8L19 27.9L20.2 26.2Z" fill="#789575"/>
+  <path d="M19 26.6L25.4 25.8L22.2 31.6L19 27.9V26.6Z" fill="#244C3B" fill-opacity="0.35"/>
+</svg>

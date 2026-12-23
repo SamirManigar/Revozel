@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 48" fill="none" role="img" aria-label="Revozel">
+  <!-- Mark (for dark Evergreen / Deep Teal backgrounds) -->
+  <path d="M4 8.5C4 7.12 5.12 6 6.5 6H14V42H6.5C5.12 42 4 40.88 4 39.5V8.5Z" fill="#F3EEE8"/>
+  <path d="M14 6H22.5C29.4 6 34 10.3 34 16.5C34 22.1 30.2 26.2 24.2 27L14 28.4V19.6L21.8 18.6C23.8 18.3 24.8 17.5 24.8 16.4C24.8 15.1 23.7 14.3 21.7 14.3H14V6Z" fill="#A5C3AA"/>
+  <path d="M15.2 26.2L24.6 24.9L34.6 39.1C35.6 40.4 34.6 42 33 42H25.2C24.3 42 23.5 41.5 23 40.8L14 27.9L15.2 26.2Z" fill="#E5E8CE"/>
+  <path d="M14 26.6L20.4 25.8L17.2 31.6L14 27.9V26.6Z" fill="#244C3B" fill-opacity="0.45"/>
+  <!-- Wordmark -->
+  <text x="48" y="32" fill="#F3EEE8" font-family="Plus Jakarta Sans, Inter, system-ui, -apple-system, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.03em">Revozel</text>
+</svg>
