@@ -23,7 +23,9 @@ export function generateBaseMetadata({
   const canonicalUrl = getCanonicalUrl(path);
 
   const metadata: Metadata = {
-    title: fullTitle,
+    // Root layout template appends "| Revozel"; pass the bare title here to
+    // avoid "Marketplace | Revozel | Revozel". Home uses an absolute title.
+    title: title === siteConfig.name ? { absolute: fullTitle } : title,
     description,
     alternates: {
       canonical: canonicalUrl,

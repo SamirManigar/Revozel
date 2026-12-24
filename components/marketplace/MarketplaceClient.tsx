@@ -273,7 +273,7 @@ export function MarketplaceClient({ initialCategory = '' }: MarketplaceClientPro
               </h1>
             </div>
             <p className="tabular-nums text-[13px] font-medium text-[#5B695D]">
-              {filteredProducts.length} of {publicProducts.length} listings
+              {filteredProducts.length} of {publicProducts.length} listings · Demo catalogue, test-mode checkout
             </p>
           </div>
 
@@ -286,13 +286,13 @@ export function MarketplaceClient({ initialCategory = '' }: MarketplaceClientPro
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search YouTube OS, n8n, Blender, Next.js, creator..."
-                className="h-11 w-full rounded-xl border border-[#CDD5C9] bg-[#FFFEFA] pl-10 pr-9 text-sm text-[#24352B] placeholder:text-[#7B857B] focus:border-[#17645F] focus:outline-none focus:ring-2 focus:ring-[#17645F]/20"
+                className="h-11 w-full rounded-xl border border-[#CDD5C9] bg-[#FFFEFA] pl-10 pr-9 text-sm text-[#24352B] placeholder:text-[#5F6E62] focus:border-[#17645F] focus:outline-none focus:ring-2 focus:ring-[#17645F]/20"
               />
               {search && (
                 <button
                   onClick={() => setSearch('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7B857B] hover:text-[#24352B]"
+                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#5F6E62] hover:text-[#24352B]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -345,7 +345,7 @@ export function MarketplaceClient({ initialCategory = '' }: MarketplaceClientPro
               type="button"
               onClick={() => setSelectedCategory('')}
               className={cn(
-                'shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors',
+                'inline-flex min-h-9 shrink-0 items-center rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors',
                 !selectedCategory
                   ? 'bg-[#244C3B] text-[#F3EEE8]'
                   : 'border border-[#CDD5C9] bg-[#FFFEFA] text-[#5B695D] hover:border-[#789575] hover:text-[#24352B]'
@@ -359,7 +359,7 @@ export function MarketplaceClient({ initialCategory = '' }: MarketplaceClientPro
                 type="button"
                 onClick={() => setSelectedCategory(selectedCategory === category ? '' : category)}
                 className={cn(
-                  'shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors',
+                  'inline-flex min-h-9 shrink-0 items-center rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors',
                   selectedCategory === category
                     ? 'bg-[#244C3B] text-[#F3EEE8]'
                     : 'border border-[#CDD5C9] bg-[#FFFEFA] text-[#5B695D] hover:border-[#789575] hover:text-[#24352B]'

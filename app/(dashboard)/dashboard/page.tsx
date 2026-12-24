@@ -111,9 +111,9 @@ export default function DashboardOverviewPage() {
         <div className="rounded-xl border border-[#E0E2D6] bg-[#FFFEFA] p-5">
           <div className="flex items-center justify-between text-[#657367]">
             <span className="text-xs font-semibold uppercase tracking-wider">Store Visitors</span>
-            <Eye className="h-4 w-4 text-[#879187]" />
+            <Eye className="h-4 w-4 text-[#6B7A6E]" />
           </div>
-          <p className="mt-3 font-heading text-2xl font-extrabold text-[#879187]">—</p>
+          <p className="mt-3 font-heading text-2xl font-extrabold text-[#6B7A6E]">—</p>
           <p className="mt-1 text-xs text-[#657367]">Requires analytics backend</p>
         </div>
       </div>
@@ -165,11 +165,34 @@ export default function DashboardOverviewPage() {
       <div className="overflow-hidden rounded-xl border border-[#E0E2D6] bg-[#FFFEFA]">
         <div className="flex items-center justify-between border-b border-[#E0E2D6] px-5 py-4">
           <h2 className="font-heading text-base font-bold text-[#244C3B]">Your Listings</h2>
-          <Link href="/dashboard/products" className="text-xs font-semibold text-[#17645F] hover:underline">
+          <Link href="/dashboard/products" className="inline-block px-1 py-2 text-xs font-semibold text-[#17645F] hover:underline">
             Manage all →
           </Link>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile card list */}
+        <ul className="divide-y divide-[#E0E2D6] md:hidden">
+          {demoProducts.map((product) => (
+            <li key={product.id} className="px-4 py-3.5">
+              <div className="flex items-start justify-between gap-3">
+                <Link href={`/dashboard/products/${product.id}`} className="font-semibold text-[#24352B]">
+                  {product.title}
+                </Link>
+                <span className="shrink-0 font-semibold text-[#24352B]">
+                  {product.price === 0 ? 'Free' : `₹${product.price.toLocaleString('en-IN')}`}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#657367]">
+                {PRODUCT_TYPE_LABELS[product.productType]} ·{' '}
+                {product.visibility === 'published_listed'
+                  ? 'Published · Listed'
+                  : product.visibility === 'published_unlisted'
+                  ? 'Published · Unlisted'
+                  : 'Draft'}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#E0E2D6] bg-[#F7F8F5] text-[11px] font-semibold uppercase tracking-wider text-[#657367]">
               <tr>

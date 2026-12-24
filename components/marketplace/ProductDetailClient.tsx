@@ -15,6 +15,8 @@ import {
   Lock,
   ShieldCheck,
   ShoppingCart,
+  ShoppingBag,
+  Check,
   Star,
   Wrench,
   BookOpen,
@@ -24,6 +26,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import toast from 'react-hot-toast';
 import { useRevozelStore } from '@/context/RevozelStoreContext';
+import { useCart } from '@/context/CartContext';
 import { PRODUCT_TYPE_LABELS, categoryToSlug } from '@/types/revozel';
 import { RevozelProductCard } from '@/components/marketplace/RevozelProductCard';
 import { cn } from '@/lib/utils';
@@ -33,6 +36,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   const { getProductBySlug, getCreatorByHandle, getPublicProducts, recordDemoOrder } =
     useRevozelStore();
 
+  const { addItem, getCartItem } = useCart();
   const product = getProductBySlug(slug);
   const [offerType, setOfferType] = useState<'self_install' | 'assisted_install'>('self_install');
   const [activeImage, setActiveImage] = useState(0);
@@ -109,17 +113,33 @@ export function ProductDetailClient({ slug }: { slug: string }) {
     router.push(`/checkout?${params.toString()}`);
   };
 
+  const cartItem = getCartItem(product.id);
+  const inCartWithOffer = cartItem?.offerType === offerType;
+
+  const handleAddToCart = () => {
+    if (inCartWithOffer) {
+      router.push('/cart');
+      return;
+    }
+    const result = addItem(product, offerType);
+    toast.success(
+      result === 'updated'
+        ? 'Cart updated with your delivery option.'
+        : 'Added to cart. Keep browsing or check out when ready.'
+    );
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6 sm:py-9 lg:px-8 lg:pb-14">
       {/* Breadcrumb */}
       <nav className="mb-5 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs font-medium text-[#5B695D]">
-        <Link href="/marketplace" className="shrink-0 hover:text-[#17645F]">
+        <Link href="/marketplace" className="shrink-0 py-1.5 hover:text-[#17645F]">
           Marketplace
         </Link>
         <span className="text-[#CDD5C9]">/</span>
         <Link
           href={`/marketplace/${categoryToSlug(product.category)}`}
-          className="shrink-0 hover:text-[#17645F]"
+          className="shrink-0 py-1.5 hover:text-[#17645F]"
         >
           {product.category}
         </Link>
@@ -334,7 +354,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                         <span className="font-mono text-xs font-bold text-[#17645F]">
                           {entry.version}
                         </span>
-                        <span className="text-xs text-[#7B857B]">{entry.date}</span>
+                        <span className="text-xs text-[#5F6E62]">{entry.date}</span>
                         <span className="text-[#24352B]">{entry.notes}</span>
                       </li>
                     ))}
@@ -395,7 +415,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               <div className="mt-3 flex items-center gap-2 text-xs font-medium text-[#24352B]">
                 <Star className="h-3.5 w-3.5 fill-[#FF6845] text-[#FF6845]" />
                 <span className="tabular-nums">{product.rating.toFixed(1)}</span>
-                <span className="text-[#7B857B]">({product.reviewCount} demo reviews)</span>
+                <span className="text-[#5F6E62]">({product.reviewCount} demo reviews)</span>
               </div>
             ) : null}
 
@@ -455,7 +475,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               {offerType === 'self_install' &&
                 product.compareAtPrice &&
                 product.compareAtPrice > product.price && (
-                  <span className="tabular-nums text-sm text-[#7B857B] line-through">
+                  <span className="tabular-nums text-sm text-[#5F6E62] line-through">
                     ₹{product.compareAtPrice.toLocaleString('en-IN')}
                   </span>
                 )}
@@ -468,6 +488,16 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               <ShoppingCart className="h-4 w-4" />
               {isFree ? 'Get Free Resource' : 'Proceed to Demo Checkout'}
             </button>
+
+            {!isFree && (
+              <button
+                onClick={handleAddToCart}
+                className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#CDD5C9] bg-[#FFFEFA] px-5 text-sm font-semibold text-[#244C3B] transition-colors hover:bg-[#E8F0E6] active:scale-[0.99]"
+              >
+                {inCartWithOffer ? <Check className="h-4 w-4 text-[#17645F]" /> : <ShoppingBag className="h-4 w-4" />}
+                {inCartWithOffer ? 'In cart · View cart' : cartItem ? 'Update cart delivery option' : 'Add to cart'}
+              </button>
+            )}
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#5B695D]">
               <Lock className="h-3 w-3" />
@@ -507,7 +537,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#17645F]" />
                       <span className="truncate">{file.name}</span>
                     </span>
-                    <span className="tabular-nums shrink-0 text-[#7B857B]">{file.size}</span>
+                    <span className="tabular-nums shrink-0 text-[#5F6E62]">{file.size}</span>
                   </li>
                 ))}
               </ul>
@@ -581,6 +611,15 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               {isFree ? 'Free' : `₹${activePrice.toLocaleString('en-IN')}`}
             </p>
           </div>
+          {!isFree && (
+            <button
+              onClick={handleAddToCart}
+              aria-label={inCartWithOffer ? 'In cart, view cart' : 'Add to cart'}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#CDD5C9] bg-[#FFFEFA] text-[#244C3B] active:scale-[0.98]"
+            >
+              {inCartWithOffer ? <Check className="h-4.5 w-4.5 text-[#17645F]" /> : <ShoppingBag className="h-4.5 w-4.5" />}
+            </button>
+          )}
           <button
             onClick={handleGetProduct}
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#17645F] px-5 text-sm font-semibold text-white active:scale-[0.98]"

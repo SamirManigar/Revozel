@@ -177,7 +177,7 @@ export function RevozelHomeClient() {
                     onChange={(e) => setHeroQuery(e.target.value)}
                     placeholder="Search systems, tools, courses, creators..."
                     aria-label="Search marketplace"
-                    className="h-12 w-full rounded-xl border border-[#CDD5C9] bg-[#FFFEFA] pl-10 pr-4 text-sm text-[#24352B] shadow-[0_1px_2px_rgba(25,54,41,0.04)] placeholder:text-[#7B857B] focus:border-[#17645F] focus:outline-none focus:ring-2 focus:ring-[#17645F]/20"
+                    className="h-12 w-full rounded-xl border border-[#CDD5C9] bg-[#FFFEFA] pl-10 pr-4 text-sm text-[#24352B] shadow-[0_1px_2px_rgba(25,54,41,0.04)] placeholder:text-[#5F6E62] focus:border-[#17645F] focus:outline-none focus:ring-2 focus:ring-[#17645F]/20"
                   />
                 </div>
                 <button
@@ -191,12 +191,12 @@ export function RevozelHomeClient() {
 
               {/* Quick Search Shortcuts */}
               <div className="mt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                <span className="shrink-0 text-[12px] font-medium text-[#7B857B]">Popular:</span>
+                <span className="shrink-0 text-[12px] font-medium text-[#5F6E62]">Popular:</span>
                 {HERO_QUICK_TERMS.map((term) => (
                   <Link
                     key={term}
                     href={`/marketplace?q=${encodeURIComponent(term === 'Free' ? '' : term)}`}
-                    className="shrink-0 rounded-full border border-[#CDD5C9] bg-[#FFFEFA]/80 px-3 py-1 text-[12px] font-medium text-[#24352B] transition-colors hover:border-[#789575] hover:bg-[#E8F0E6]"
+                    className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-[#CDD5C9] bg-[#FFFEFA]/80 px-3 py-1.5 text-[12px] font-medium text-[#24352B] transition-colors hover:border-[#789575] hover:bg-[#E8F0E6]"
                   >
                     {term}
                   </Link>
@@ -295,25 +295,25 @@ export function RevozelHomeClient() {
                     {showcaseTab === 'specs' && (
                       <dl className="grid grid-cols-2 gap-3 text-[12.5px]">
                         <div className="rounded-lg bg-[#F7F8F5] p-2.5">
-                          <dt className="text-[#7B857B]">Apps</dt>
+                          <dt className="text-[#5F6E62]">Apps</dt>
                           <dd className="mt-0.5 font-semibold text-[#24352B] truncate">
                             {heroSystem.systemSpecs?.supportedApps.slice(0, 2).join(', ') || 'Notion'}
                           </dd>
                         </div>
                         <div className="rounded-lg bg-[#F7F8F5] p-2.5">
-                          <dt className="text-[#7B857B]">API cost</dt>
+                          <dt className="text-[#5F6E62]">API cost</dt>
                           <dd className="mt-0.5 font-semibold text-[#24352B] truncate">
                             {heroSystem.systemSpecs?.apiCosts || '₹0 / month'}
                           </dd>
                         </div>
                         <div className="rounded-lg bg-[#F7F8F5] p-2.5">
-                          <dt className="text-[#7B857B]">Difficulty</dt>
+                          <dt className="text-[#5F6E62]">Difficulty</dt>
                           <dd className="mt-0.5 font-semibold text-[#24352B]">
                             {heroSystem.systemSpecs?.setupDifficulty || 'Beginner'}
                           </dd>
                         </div>
                         <div className="rounded-lg bg-[#F7F8F5] p-2.5">
-                          <dt className="text-[#7B857B]">Version</dt>
+                          <dt className="text-[#5F6E62]">Version</dt>
                           <dd className="mt-0.5 font-semibold text-[#24352B]">
                             {heroSystem.version}
                           </dd>
@@ -357,7 +357,7 @@ export function RevozelHomeClient() {
                         ₹{heroSystem.price.toLocaleString('en-IN')}
                       </span>
                       {heroSystem.compareAtPrice && (
-                        <span className="tabular-nums text-xs text-[#7B857B] line-through">
+                        <span className="tabular-nums text-xs text-[#5F6E62] line-through">
                           ₹{heroSystem.compareAtPrice.toLocaleString('en-IN')}
                         </span>
                       )}
@@ -431,7 +431,7 @@ export function RevozelHomeClient() {
                     {count} {count === 1 ? 'listing' : 'listings'}
                   </p>
                 </div>
-                <ChevronRight className="hidden h-4 w-4 shrink-0 text-[#7B857B] transition-transform group-hover:translate-x-0.5 group-hover:text-[#17645F] sm:block" />
+                <ChevronRight className="hidden h-4 w-4 shrink-0 text-[#5F6E62] transition-transform group-hover:translate-x-0.5 group-hover:text-[#17645F] sm:block" />
               </Link>
             );
           })}
@@ -623,7 +623,7 @@ export function RevozelHomeClient() {
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
             <Link
               href="/register"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#FF6845] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E85432]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#B43C22] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#9A331D]"
             >
               Start Your Store
               <ArrowRight className="h-4 w-4" />

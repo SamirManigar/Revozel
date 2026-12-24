@@ -1,0 +1,56 @@
+---
+title: "How Payouts Will Work on Revozel"
+date: "2025-11-25"
+excerpt: "What is live today (test-mode checkout), what is planned for creator payouts, and what still needs a payment provider."
+tags: ["payouts", "india", "platform"]
+category: "Revozel"
+published: true
+coverImage: "/blog/payment.png"
+---
+
+## First, the honest status
+
+Revozel checkout currently runs in **test mode**. Demo orders are recorded
+locally so creators can test the buyer library and seller orders flow, but no
+real card or UPI payment is charged and no real payout is sent.
+
+That is deliberate. A marketplace should never claim balances, escrow, or
+settlements exist before a verified payment provider is actually moving money.
+
+---
+
+## What a live payout flow needs
+
+Before the first real sale, Revozel needs:
+
+- A marketplace-eligible payment provider (for example a split-settlement
+  product) with completed business KYC
+- Server-side order creation, where prices are read from the database and
+  never trusted from the browser
+- Signed, idempotent payment webhooks, so a retried webhook can never credit
+  a creator twice
+- Entitlement checks before any paid file is delivered
+- A clear refund policy, because refunds affect creator balances
+
+---
+
+## The planned creator experience
+
+Once payments are live, the goal is simple and predictable:
+
+- The buyer pays and receives access immediately after confirmed payment
+- The creator sees the sale, the platform fee, and their net amount per order
+- Earnings become payable after the provider's settlement window and the
+  refund-risk period
+- Payouts go to the creator's verified bank account on a published schedule
+
+Exact settlement timing, minimum payout thresholds, and fees will be published
+here once the provider is confirmed. Until then, any number would be a guess,
+and creators deserve better than guesses about their money.
+
+---
+
+## The whole thing in one line
+
+**Today: test-mode checkout. Next: verified provider, signed webhooks, then
+real payouts with published terms.**

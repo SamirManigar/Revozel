@@ -9,6 +9,7 @@ export const fetchCreatorOrders = async (): Promise<ICreatorOrder[]> => {
 export const createCheckoutSession = async (
   productId: string
 ): Promise<{ payment_session_id: string; order_id: string; environment: 'production' | 'sandbox' }> => {
+  void productId;
   await new Promise((resolve) => setTimeout(resolve, 1000));
   return mockCheckoutSession;
 };

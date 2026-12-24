@@ -13,6 +13,20 @@ const STORAGE_KEY_PRODUCTS = 'revozel_catalog_products_v1';
 const STORAGE_KEY_CREATORS = 'revozel_catalog_creators_v1';
 const STORAGE_KEY_ORDERS = 'revozel_demo_orders_v1';
 
+// Seed media fixes applied to previously persisted demo catalogues so
+// returning browsers do not keep stale/broken seed images forever.
+const SEED_IMAGE_FIXES: Record<string, string> = {
+  'photo-1611162617474-5b21e879e113': 'photo-1485846234645-a62644f84728',
+};
+function applySeedImageFixes<T>(value: T): T {
+  const json = JSON.stringify(value);
+  let fixed = json;
+  for (const [from, to] of Object.entries(SEED_IMAGE_FIXES)) {
+    fixed = fixed.split(from).join(to);
+  }
+  return fixed === json ? value : (JSON.parse(fixed) as T);
+}
+
 interface RevozelStoreContextValue {
   products: RevozelProduct[];
   creators: RevozelCreator[];
@@ -54,12 +68,21 @@ export function RevozelStoreProvider({ children }: { children: React.ReactNode }
       const savedProducts = localStorage.getItem(STORAGE_KEY_PRODUCTS);
       if (savedProducts) {
         const parsed = JSON.parse(savedProducts);
-        if (Array.isArray(parsed) && parsed.length > 0) setProducts(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) setProducts(applySeedImageFixes(parsed));
       }
       const savedCreators = localStorage.getItem(STORAGE_KEY_CREATORS);
       if (savedCreators) {
         const parsed = JSON.parse(savedCreators);
-        if (Array.isArray(parsed) && parsed.length > 0) setCreators(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Demo seed creators were previously persisted as "verified";
+          // they are fictional, so never show a verification badge for them.
+          const seedHandles = new Set(SEED_CREATORS.map((c) => c.handle));
+          setCreators(
+            applySeedImageFixes(parsed).map((c: RevozelCreator) =>
+              seedHandles.has(c.handle) ? { ...c, isVerified: false } : c
+            )
+          );
+        }
       }
       const savedOrders = localStorage.getItem(STORAGE_KEY_ORDERS);
       if (savedOrders) {

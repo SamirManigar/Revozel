@@ -5,14 +5,26 @@ import Link from 'next/link';
 import { ArrowLeft, MailCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { RevozelLogo } from '@/components/brand/RevozelLogo';
+import { createClient } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
+    if (isSupabaseConfigured()) {
+      const supabase = createClient();
+      const { error } = await supabase!.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+      });
+      if (error) { toast.error(error.message); return; }
+      setSent(true);
+      toast.success('Password reset email sent.');
+      return;
+    }
     setSent(true);
     toast.success('Demo mode: password reset email simulated.');
   };
@@ -33,7 +45,7 @@ export default function ForgotPasswordPage() {
               Check your inbox
             </h1>
             <p className="text-sm text-[#657367]">
-              In production with Supabase Auth configured, a reset link will be sent to{' '}
+              A reset link will be sent to{' '}
               <strong className="text-[#24352B]">{email}</strong>.
             </p>
             <Link

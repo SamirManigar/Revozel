@@ -1,4 +1,3 @@
-import api from '@/lib/api';
 import { IReport } from '@/types/report.interface';
 
 export const submitReport = async (reportData: Partial<IReport>): Promise<IReport> => {

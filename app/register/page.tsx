@@ -5,15 +5,43 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { RevozelLogo } from '@/components/brand/RevozelLogo';
+import { createClient } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [handle, setHandle] = useState('');
+  const [password, setPassword] = useState('');
+  const supabaseConfigured = isSupabaseConfigured();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (supabaseConfigured) {
+      const supabase = createClient();
+      const { data, error } = await supabase!.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          data: { display_name: name, store_handle: handle },
+        },
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      if (data.session) {
+        toast.success('Account created. Welcome to Revozel.');
+        router.push('/dashboard');
+        router.refresh();
+      } else {
+        toast.success('Check your email to confirm your Revozel account.');
+        router.push('/login');
+      }
+      return;
+    }
     toast.success('Demo registration complete. Sign in with demo@revozel.com to explore Seller Studio.');
     router.push('/login');
   };
@@ -71,15 +99,30 @@ export default function RegisterPage() {
             />
           </div>
 
+          {supabaseConfigured && (
+            <div>
+              <label className="block text-xs font-semibold text-[#24352B]">Password</label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters"
+                className="mt-1.5 w-full rounded-lg border border-[#CDD5C9] bg-[#F7F8F5] px-3.5 py-2.5 text-sm focus:border-[#17645F] focus:outline-none"
+              />
+            </div>
+          )}
+
           <button
             type="submit"
             className="w-full rounded-lg bg-[#17645F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#124F4B]"
           >
-            Continue to Demo Sign-In
+            {supabaseConfigured ? 'Create account' : 'Continue to Demo Sign-In'}
           </button>
         </form>
 
-        <p className="mt-4 text-center text-[11px] text-[#879187]">
+        <p className="mt-4 text-center text-[11px] text-[#6B7A6E]">
           Production account creation requires configuring Supabase Auth credentials.
         </p>
 

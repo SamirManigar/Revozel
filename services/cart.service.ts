@@ -10,6 +10,8 @@ export const fetchCart = async (): Promise<ICart> => {
 };
 
 export const addToCart = async (productId: string, quantity: number = 1): Promise<ICart> => {
+  void productId;
+  void quantity;
   await new Promise((resolve) => setTimeout(resolve, 200));
 
   return currentCart;

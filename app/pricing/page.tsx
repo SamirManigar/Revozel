@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { generateBaseMetadata } from '@/lib/metadata';
+import { PlanCheckoutButton } from '@/components/billing/PlanCheckoutButton';
 
 export const metadata = generateBaseMetadata({
   title: 'Pricing',
@@ -26,7 +27,8 @@ const PLANS = [
     period: '/ month',
     fee: 'Illustrative 3% marketplace fee',
     features: ['Unlimited products & systems', 'All 3 storefront themes', 'Assisted install add-ons', 'Custom domain readiness'],
-    cta: 'Start Pro Trial',
+    cta: 'Subscribe to Creator Pro',
+    planKey: 'creator_pro' as const,
     highlight: true,
   },
   {
@@ -35,7 +37,8 @@ const PLANS = [
     period: '/ month',
     fee: 'Illustrative 1.5% marketplace fee',
     features: ['Multi-member team access', 'Priority moderation review', 'Course & membership modules', 'Dedicated onboarding support'],
-    cta: 'Contact Sales',
+    cta: 'Subscribe to Studio',
+    planKey: 'studio' as const,
     highlight: false,
   },
 ];
@@ -51,8 +54,9 @@ export default function PricingPage() {
             Transparent plans that grow with your store
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-[#657367]">
-            Indicative launch pricing tiers. Live subscription billing activates once payment
-            provider credentials are configured.
+            Indicative launch pricing tiers. Subscriptions run through Paddle
+            (Sandbox test mode until launch) and activate only after verified
+            payment confirmation. Marketplace creator payouts are separate.
           </p>
         </div>
 
@@ -90,16 +94,16 @@ export default function PricingPage() {
                 ))}
               </ul>
 
-              <Link
-                href={plan.name === 'Studio / Agency' ? '/help' : '/register'}
-                className={`mt-8 block rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
-                  plan.highlight
-                    ? 'bg-[#FF6845] text-white hover:bg-[#E85432]'
-                    : 'bg-[#17645F] text-white hover:bg-[#124F4B]'
-                }`}
-              >
-                {plan.cta}
-              </Link>
+              {'planKey' in plan && plan.planKey ? (
+                <PlanCheckoutButton plan={plan.planKey} label={plan.cta} highlight={plan.highlight} />
+              ) : (
+                <Link
+                  href="/register"
+                  className="mt-8 block rounded-lg bg-[#17645F] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#124F4B]"
+                >
+                  {plan.cta}
+                </Link>
+              )}
             </div>
           ))}
         </div>

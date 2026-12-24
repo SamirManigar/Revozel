@@ -46,7 +46,7 @@ export const fetchProductById = async (productId: string): Promise<IProduct> => 
   } as unknown as IProduct;
 };
 
-export const updateProduct = async (productId: string, updateData: any) => {
+export const updateProduct = async (productId: string, updateData: Record<string, unknown>) => {
   await new Promise((resolve) => setTimeout(resolve, 500));
   console.log("Update product:", productId, updateData);
 };
@@ -56,7 +56,7 @@ export const deleteProductById = async (productId: string) => {
   console.log("Delete product:", productId);
 };
 
-export const createProduct = async (productData: any) => {
+export const createProduct = async (productData: Record<string, unknown>) => {
   await new Promise((resolve) => setTimeout(resolve, 500));
   console.log("Create product:", productData);
 };

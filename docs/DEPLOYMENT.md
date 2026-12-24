@@ -13,19 +13,43 @@ npm run start
 ## 2. Database & Security (Supabase)
 
 1. Create a Supabase project (PostgreSQL + Auth + Storage).
-2. Run `supabase/migrations/0001_revozel_schema.sql` using the SQL Editor or Supabase CLI (`supabase db push`).
-3. Create a **private** Storage bucket named `revozel-private-assets`.
-4. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and server-only `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` and hosting environment variables.
-5. Never expose `SUPABASE_SERVICE_ROLE_KEY` or raw bucket keys to browser code.
+2. Run migrations in order — `0001_revozel_schema.sql`, then
+   `0002_phase_b_auth_subscriptions.sql` — via SQL Editor or Supabase CLI
+   (`supabase db push`). 0002 adds profiles/roles, Paddle customer +
+   subscription tables, webhook event log, entitlement view, RLS.
+3. Supabase Auth → URL configuration: Site URL
+   `https://revozel.vercel.app`; redirect URLs
+   `https://revozel.vercel.app/auth/callback` and
+   `http://localhost:3000/auth/callback`.
+4. Create a **private** Storage bucket named `revozel-private-assets`.
+5. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and server-only `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` and hosting environment variables.
+6. Never expose `SUPABASE_SERVICE_ROLE_KEY` or raw bucket keys to browser code.
+7. Grant admin after first sign-up:
+   `update public.profiles set role='admin' where email='you@example.com';`
 
 ## 3. Authentication
 
-- Currently `lib/auth.ts` uses NextAuth CredentialsProvider with demo accounts (`demo@revozel.com`, `buyer@revozel.com`, `admin@revozel.com` / password `password`).
-- For production, migrate authentication to Supabase Auth (email/password + OAuth) and enforce server-side session checks on `/dashboard`, `/account`, and `/admin` routes plus API route handlers.
+- Phase B (branch `feat/phase-b-supabase-paddle`): Supabase SSR auth
+  (`@supabase/ssr`) with email/password sign-up/sign-in/sign-out,
+  `/auth/callback`, password reset, middleware session refresh, and
+  server-verified role checks (`profiles.role`) for `/admin`.
+- When Supabase env is **not** configured, the app stays in honest demo mode:
+  NextAuth demo accounts (`demo@revozel.com`, `buyer@revozel.com`,
+  `admin@revozel.com` / password `password`), demo catalogue, no real
+  identities and no subscription entitlements. Configuring Supabase env
+  switches login/register/header/dashboard to real accounts and protects
+  `/dashboard`, `/account`, `/admin`.
 
 ## 4. Payments & Marketplace Settlements
 
-- Checkout currently runs in **honest test/demo mode** with no real financial charges.
+- Paddle Sandbox catalog exists (Creator Pro ₹999/mo, Studio ₹2,499/mo INR)
+  and checkout/webhook/entitlement code is implemented on the Phase B branch,
+  failing closed without credentials; see [`docs/PADDLE.md`](PADDLE.md) for
+  IDs, architecture, and the ordered owner activation checklist (Supabase →
+  env → deploy → webhook destination → simulator tests incl. UPI AutoPay).
+- Paddle covers Revozel's own subscription plans only; it does not split
+  marketplace sales or pay out creators. Marketplace checkout remains honest
+  test/demo mode with no real financial charges.
 - Evaluate marketplace split-settlement eligibility based on your registered legal entity (e.g., Razorpay Route, Cashfree Easy Split, or Stripe Connect).
 - Always:
   - Create orders server-side from database pricing (never trust client prices).

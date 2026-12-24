@@ -21,6 +21,8 @@ import {
 import { RevozelLogo } from '@/components/brand/RevozelLogo';
 import { useCart } from '@/context/CartContext';
 import { cn } from '@/lib/utils';
+import { useSupabaseUser, supabaseSignOut } from '@/components/auth/useSupabaseUser';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 const navLinks = [
   { href: '/marketplace', label: 'Marketplace' },
@@ -35,6 +37,15 @@ export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, status } = useSession();
+  const supabaseUser = useSupabaseUser();
+  const supabaseConfigured = isSupabaseConfigured();
+  const displayUser = supabaseConfigured
+    ? (supabaseUser ? { name: supabaseUser.name || supabaseUser.email || 'Revozel user', email: supabaseUser.email, storeSlug: '', role: '' } : null)
+    : session?.user;
+  const handleSignOut = async () => {
+    if (supabaseConfigured) { await supabaseSignOut(); window.location.href = '/'; }
+    else signOut({ callbackUrl: '/' });
+  };
   const { itemCount } = useCart();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -61,6 +72,18 @@ export function SiteHeader() {
     }
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setMenuOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, []);
 
   useEffect(() => {
@@ -104,7 +127,7 @@ export function SiteHeader() {
           {/* Left: Brand */}
           <Link
             href="/"
-            className="flex shrink-0 items-center focus-visible:rounded-md"
+            className="flex min-h-10 shrink-0 items-center focus-visible:rounded-md"
             aria-label="Revozel Home"
           >
             <RevozelLogo size="md" />
@@ -138,8 +161,9 @@ export function SiteHeader() {
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Search marketplace"
+              aria-expanded={searchOpen}
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-lg border text-[#24352B] transition-colors',
+                'flex h-10 w-10 items-center justify-center rounded-lg border text-[#24352B] transition-colors',
                 searchOpen
                   ? 'border-[#17645F] bg-[#E8F0E6] text-[#17645F]'
                   : 'border-[#E0E2D6] bg-[#FFFEFA] hover:border-[#CDD5C9] hover:bg-[#F3EEE8]'
@@ -151,12 +175,12 @@ export function SiteHeader() {
             {/* Cart */}
             <Link
               href="/cart"
-              aria-label="Shopping cart"
-              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0E2D6] bg-[#FFFEFA] text-[#24352B] transition-colors hover:border-[#CDD5C9] hover:bg-[#F3EEE8]"
+              aria-label={itemCount > 0 ? `Shopping cart, ${itemCount} item${itemCount === 1 ? '' : 's'}` : 'Shopping cart'}
+              className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E0E2D6] bg-[#FFFEFA] text-[#24352B] transition-colors hover:border-[#CDD5C9] hover:bg-[#F3EEE8]"
             >
               <ShoppingBag className="h-4 w-4" />
               {itemCount > 0 && (
-                <span className="tabular-nums absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#FF6845] px-1 text-[10px] font-bold text-white shadow-xs">
+                <span className="tabular-nums absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#B43C22] px-1 text-[10px] font-bold text-white shadow-xs">
                   {itemCount}
                 </span>
               )}
@@ -164,26 +188,26 @@ export function SiteHeader() {
 
             {/* Desktop Auth */}
             <div className="hidden md:flex items-center gap-1.5 pl-1">
-              {status === 'loading' ? (
+              {!supabaseConfigured && status === 'loading' ? (
                 <div className="h-9 w-28 animate-pulse rounded-lg bg-[#E8F0E6]" />
-              ) : session?.user ? (
+              ) : displayUser ? (
                 <div className="relative" ref={dropdownRef}>
                   <button
                     onClick={() => setMenuOpen((prev) => !prev)}
                     className="flex h-9 items-center gap-2 rounded-lg border border-[#E0E2D6] bg-[#FFFEFA] px-2.5 text-sm font-medium text-[#24352B] transition-colors hover:border-[#CDD5C9] hover:bg-[#F3EEE8]"
                   >
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#244C3B] text-[11px] font-bold text-[#F3EEE8]">
-                      {(session.user.name || 'U').charAt(0).toUpperCase()}
+                      {(displayUser.name || 'U').charAt(0).toUpperCase()}
                     </span>
-                    <span className="max-w-[110px] truncate text-[13px]">{session.user.name}</span>
+                    <span className="max-w-[110px] truncate text-[13px]">{displayUser.name}</span>
                     <ChevronDown className={cn('h-3.5 w-3.5 text-[#5B695D] transition-transform', menuOpen && 'rotate-180')} />
                   </button>
 
                   {menuOpen && (
-                    <div className="surface-popover absolute right-0 mt-2 w-60 rounded-xl border border-[#E0E2D6] bg-[#FFFEFA] p-1.5">
+                    <div className="surface-popover animate-fade-slide absolute right-0 mt-2 w-60 rounded-xl border border-[#E0E2D6] bg-[#FFFEFA] p-1.5">
                       <div className="mb-1 border-b border-[#E0E2D6] px-3 py-2.5">
-                        <p className="truncate text-[13px] font-semibold text-[#24352B]">{session.user.name}</p>
-                        <p className="truncate text-[11px] text-[#5B695D]">{session.user.email}</p>
+                        <p className="truncate text-[13px] font-semibold text-[#24352B]">{displayUser.name}</p>
+                        <p className="truncate text-[11px] text-[#5B695D]">{displayUser.email}</p>
                       </div>
                       <Link
                         href="/dashboard"
@@ -194,7 +218,7 @@ export function SiteHeader() {
                         Seller Dashboard
                       </Link>
                       <Link
-                        href={`/store/${session.user.storeSlug || 'revozel-demo'}`}
+                        href={`/store/${displayUser.storeSlug || 'revozel-demo'}`}
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#24352B] hover:bg-[#E8F0E6]"
                       >
@@ -209,7 +233,7 @@ export function SiteHeader() {
                         <Package className="h-4 w-4 text-[#5B695D]" />
                         Buyer Library
                       </Link>
-                      {session.user.role === 'Admin' && (
+                      {displayUser.role === 'Admin' && (
                         <Link
                           href="/admin"
                           onClick={() => setMenuOpen(false)}
@@ -223,7 +247,7 @@ export function SiteHeader() {
                       <button
                         onClick={() => {
                           setMenuOpen(false);
-                          signOut({ callbackUrl: '/' });
+                          void handleSignOut();
                         }}
                         className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#B43C22] hover:bg-[#FF6845]/10"
                       >
@@ -255,7 +279,8 @@ export function SiteHeader() {
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0E2D6] bg-[#FFFEFA] text-[#24352B] lg:hidden hover:bg-[#F3EEE8]"
+              aria-expanded={mobileOpen}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E0E2D6] bg-[#FFFEFA] text-[#24352B] lg:hidden hover:bg-[#F3EEE8]"
             >
               <Menu className="h-4.5 w-4.5" />
             </button>
@@ -264,7 +289,7 @@ export function SiteHeader() {
 
         {/* Inline Expandable Search Strip */}
         {searchOpen && (
-          <div className="border-t border-[#E0E2D6] bg-[#F7F8F5] px-4 py-3 sm:px-6 lg:px-8">
+          <div className="animate-fade-slide border-t border-[#E0E2D6] bg-[#F7F8F5] px-4 py-3 sm:px-6 lg:px-8">
             <form
               onSubmit={handleSearchSubmit}
               className="mx-auto flex max-w-2xl items-center gap-2"
@@ -277,7 +302,7 @@ export function SiteHeader() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search operating systems, n8n workflows, tools, creators..."
-                  className="h-10 w-full rounded-lg border border-[#CDD5C9] bg-[#FFFEFA] pl-9 pr-3 text-sm text-[#24352B] placeholder:text-[#7B857B] focus:border-[#17645F] focus:outline-none focus:ring-2 focus:ring-[#17645F]/20"
+                  className="h-10 w-full rounded-lg border border-[#CDD5C9] bg-[#FFFEFA] pl-9 pr-3 text-sm text-[#24352B] placeholder:text-[#5F6E62] focus:border-[#17645F] focus:outline-none focus:ring-2 focus:ring-[#17645F]/20"
                 />
               </div>
               <button
@@ -306,13 +331,13 @@ export function SiteHeader() {
             className="flex-1 bg-[#244C3B]/35 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="flex w-[86%] max-w-[340px] flex-col bg-[#FFFEFA] shadow-2xl">
+          <div className="animate-drawer-in flex w-[86%] max-w-[340px] flex-col bg-[#FFFEFA] shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-[#E0E2D6] px-4">
               <RevozelLogo size="sm" />
               <button
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0E2D6] text-[#24352B]"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E0E2D6] text-[#24352B]"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
@@ -327,12 +352,12 @@ export function SiteHeader() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search marketplace..."
-                    className="h-11 w-full rounded-xl border border-[#CDD5C9] bg-[#F7F8F5] pl-9 pr-3 text-sm text-[#24352B] placeholder:text-[#7B857B] focus:border-[#17645F] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[#CDD5C9] bg-[#F7F8F5] pl-9 pr-3 text-sm text-[#24352B] placeholder:text-[#5F6E62] focus:border-[#17645F] focus:outline-none"
                   />
                 </div>
               </form>
 
-              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7B857B]">
+              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#5F6E62]">
                 Explore
               </p>
               <nav className="space-y-0.5">
@@ -349,14 +374,14 @@ export function SiteHeader() {
                     )}
                   >
                     <span>{link.label}</span>
-                    <ArrowRight className="h-4 w-4 text-[#7B857B]" />
+                    <ArrowRight className="h-4 w-4 text-[#5F6E62]" />
                   </Link>
                 ))}
               </nav>
 
               <div className="my-4 h-px bg-[#E0E2D6]" />
 
-              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7B857B]">
+              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#5F6E62]">
                 Workspace
               </p>
               <div className="space-y-0.5">
@@ -388,11 +413,11 @@ export function SiteHeader() {
             </div>
 
             <div className="pb-safe border-t border-[#E0E2D6] bg-[#F7F8F5] px-4 pt-3">
-              {session?.user ? (
+              {displayUser ? (
                 <button
                   onClick={() => {
                     setMobileOpen(false);
-                    signOut({ callbackUrl: '/' });
+                    void handleSignOut();
                   }}
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#FF6845]/30 bg-[#FFFEFA] text-sm font-semibold text-[#B43C22]"
                 >

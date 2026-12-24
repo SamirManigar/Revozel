@@ -31,6 +31,7 @@ export const fetchInvoices = async (): Promise<IInvoice[]> => {
 };
 
 export const downloadInvoice = async (invoiceId: string): Promise<Blob> => {
+  void invoiceId;
   await new Promise((resolve) => setTimeout(resolve, 300));
   return new Blob(["Mock Invoice PDF"], { type: "application/pdf" });
 };
@@ -38,8 +39,8 @@ export const downloadInvoice = async (invoiceId: string): Promise<Blob> => {
 export const fetchCreatorSettings = async (): Promise<ICreatorSettings> => {
   await new Promise((resolve) => setTimeout(resolve, 300));
   return {
-    storeName: "GetVik Demo Store",
-    storeSlug: "getvik-demo",
+    storeName: "Revozel Demo Store",
+    storeSlug: "revozel-demo",
     kycStatus: "Verified",
     userName: "Demo User",
   };
@@ -62,28 +63,31 @@ export const cancelSubscription = async (): Promise<void> => {
 export const createSubscription = async (
   planId: string
 ): Promise<CreateSubscriptionResponse> => {
+  void planId;
   await new Promise((resolve) => setTimeout(resolve, 500));
   return {
     subscriptionId: "sub-new",
     clientSecret: "secret",
     paymentId: "pay-1",
-  } as any;
+  } as unknown as CreateSubscriptionResponse;
 };
 
 export const switchSubscription = async (
   newPlanId: string
 ): Promise<CreateSubscriptionResponse> => {
+  void newPlanId;
   await new Promise((resolve) => setTimeout(resolve, 500));
   return {
     subscriptionId: "sub-switched",
     clientSecret: "secret",
     paymentId: "pay-2",
-  } as any;
+  } as unknown as CreateSubscriptionResponse;
 };
 
 export const verifySubscriptionPayment = async (
   subscriptionId: string
 ): Promise<{ message: string; subscription: ISubscription }> => {
+  void subscriptionId;
   await new Promise((resolve) => setTimeout(resolve, 500));
   return {
     message: "Payment verified",
@@ -95,6 +99,8 @@ export const checkoutPlan = async (
   planId: string,
   billingCycle: "monthly" | "yearly"
 ) => {
+  void planId;
+  void billingCycle;
   await new Promise((resolve) => setTimeout(resolve, 500));
   return { url: "https://example.com/checkout" };
 };

@@ -32,7 +32,7 @@ export const SEED_CREATORS: RevozelCreator[] = [
     location: 'Bengaluru, IN',
     skills: ['Notion Architecture', 'n8n Automation', 'YouTube Production Ops', 'Airtable'],
     specialties: ['Creator Systems', 'Business Systems'],
-    isVerified: true,
+    isVerified: false, // demo seed creators are not identity-verified
     storePublished: true,
     theme: 'editorial-ivory',
     socials: {
@@ -89,7 +89,7 @@ export const SEED_CREATORS: RevozelCreator[] = [
     location: 'Pune, IN',
     skills: ['n8n', 'AI Agents', 'OpenAI / Gemini APIs', 'CRM Automation'],
     specialties: ['AI & Automation', 'Business Systems'],
-    isVerified: true,
+    isVerified: false, // demo seed creators are not identity-verified
     storePublished: true,
     theme: 'evergreen-studio',
     socials: {
@@ -131,7 +131,7 @@ export const SEED_CREATORS: RevozelCreator[] = [
     location: 'Hyderabad, IN',
     skills: ['Next.js', 'TypeScript', 'Supabase', 'MCP Servers'],
     specialties: ['Developer Tools', 'AI & Automation'],
-    isVerified: true,
+    isVerified: false, // demo seed creators are not identity-verified
     storePublished: true,
     theme: 'sage-minimal',
     socials: {
@@ -173,7 +173,7 @@ export const SEED_CREATORS: RevozelCreator[] = [
     location: 'Mumbai, IN',
     skills: ['Blender', 'Rigging', 'Motion Design', 'Product Visualisation'],
     specialties: ['3D & Creative Assets', 'Courses & Learning'],
-    isVerified: true,
+    isVerified: false, // demo seed creators are not identity-verified
     storePublished: true,
     theme: 'editorial-ivory',
     socials: {
@@ -215,7 +215,7 @@ export const SEED_CREATORS: RevozelCreator[] = [
     location: 'Global',
     skills: ['Product Systems', 'Digital Commerce', 'Templates', 'Documentation'],
     specialties: ['Creator Systems', 'Templates & Productivity'],
-    isVerified: true,
+    isVerified: false, // demo seed creators are not identity-verified
     storePublished: true,
     theme: 'editorial-ivory',
     socials: {
@@ -257,7 +257,7 @@ export const SEED_CREATORS: RevozelCreator[] = [
     location: 'Delhi, IN',
     skills: ['DaVinci Resolve', 'Premiere Pro', 'Colour Grading', 'Sound Design'],
     specialties: ['Video Editing Resources', 'Services & Implementation'],
-    isVerified: true,
+    isVerified: false, // demo seed creators are not identity-verified
     storePublished: true,
     theme: 'sage-minimal',
     socials: {
@@ -271,7 +271,7 @@ export const SEED_CREATORS: RevozelCreator[] = [
         id: 'pf-7',
         title: 'Editorial Essay Colour Pack',
         summary: 'Muted filmic grades tuned for indoor creator desks and Sony/Canon log footage.',
-        imageUrl: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=900&q=80',
+        imageUrl: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=80',
         tag: 'Video Pack',
       },
     ],
@@ -304,7 +304,7 @@ Stop losing hooks in scattered notes, missing b-roll shots, or waiting on unclea
     media: [
       {
         type: 'image',
-        url: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=80',
+        url: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=80',
         alt: 'YouTube Production OS workspace preview',
       },
       {

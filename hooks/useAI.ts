@@ -2,9 +2,6 @@ import { useState, useCallback } from 'react';
 import { aiService } from '@/services/ai.service';
 import { toast } from 'react-hot-toast'; 
 
-interface ApiErrorResponse {
-  message: string;
-}
 export const useAI = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

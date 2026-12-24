@@ -22,7 +22,7 @@
   /* Typography */
   --revozel-text: #24352B;
   --revozel-text-secondary: #5B695D;
-  --revozel-text-muted: #7B857B;
+  --revozel-text-muted: #5F6E62;
 
   /* Borders */
   --revozel-border: #E0E2D6;
@@ -71,7 +71,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--revozel-bg);
   color: var(--revozel-text);
   -webkit-tap-highlight-color: transparent;
@@ -146,5 +145,67 @@ h1, h2, h3, h4, .font-heading {
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--revozel-sage);
+  }
+}
+
+/* --- Subtle micro-interactions (Phase A) --- */
+/* Card lift only where a real hover exists, so touch taps never stick. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .surface-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+  .surface-card-interactive:active {
+    transform: translateY(0);
+  }
+}
+
+/* Press feedback for primary actions that opt in with .pressable. */
+.pressable {
+  transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pressable:active {
+    transform: scale(0.985);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  @keyframes revozel-fade-slide {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-fade-slide {
+    animation: revozel-fade-slide 180ms ease-out;
+  }
+  @keyframes revozel-drawer-in {
+    from {
+      transform: translateX(16px);
+      opacity: 0.6;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  .animate-drawer-in {
+    animation: revozel-drawer-in 200ms ease-out;
+  }
+}
+
+/* Respect reduced motion globally for transitions/animations we control. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

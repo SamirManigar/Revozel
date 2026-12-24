@@ -19,7 +19,7 @@ export default function DashboardOrdersPage() {
 
       {demoOrders.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#CDD5C9] bg-[#FFFEFA] p-12 text-center">
-          <ShoppingBag className="mx-auto h-8 w-8 text-[#879187]" />
+          <ShoppingBag className="mx-auto h-8 w-8 text-[#6B7A6E]" />
           <h2 className="mt-3 font-heading text-base font-bold text-[#24352B]">No orders yet</h2>
           <p className="mt-1 text-sm text-[#657367]">
             Complete a free download or test-mode checkout to verify the order pipeline.
@@ -27,7 +27,21 @@ export default function DashboardOrdersPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-[#E0E2D6] bg-[#FFFEFA]">
-          <div className="overflow-x-auto">
+          <ul className="divide-y divide-[#E0E2D6] md:hidden">
+            {demoOrders.map((order) => (
+              <li key={order.id} className="space-y-1.5 px-4 py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="font-mono text-xs font-semibold text-[#244C3B]">{order.id}</span>
+                  <span className="shrink-0 font-semibold text-[#24352B]">₹{order.totalAmount.toLocaleString('en-IN')}</span>
+                </div>
+                <p className="text-sm font-medium text-[#24352B]">{order.buyerName}</p>
+                <p className="break-all text-xs text-[#657367]">{order.buyerEmail}</p>
+                <p className="text-xs text-[#24352B]">{order.items.map((i) => i.title).join(', ')}</p>
+                <span className="inline-block rounded-full bg-[#E8F0E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#244C3B]">Demo Test Order</span>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#E0E2D6] bg-[#F7F8F5] text-[11px] font-semibold uppercase tracking-wider text-[#657367]">
                 <tr>

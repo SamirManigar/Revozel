@@ -1,3 +1,5 @@
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import React, { JSX } from "react";
 import { generateGSTMetadata } from "@/lib/metadata";
 
@@ -7,50 +9,55 @@ const EFFECTIVE_DATE = "19 November 2025";
 
 export default function GstTaxesPage(): JSX.Element {
   return (
-    <section
+    <div className="flex min-h-screen flex-col bg-[#F7F8F5]">
+      <SiteHeader />
+      <section
       aria-labelledby="gst-heading"
-      className="bg-gray-50 text-black py-10 sm:py-16 lg:py-20"
+      className="bg-[#F7F8F5] text-[#24352B] py-10 sm:py-16 lg:py-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <header className="mb-10">
           <h1
             id="gst-heading"
-            className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#2b281f]"
+            className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#244C3B]"
           >
-            GST &amp; Taxes — How GetVik Handles It Today
+            GST &amp; Taxes — How Revozel Handles It Today
           </h1>
-          <p className="mt-3 text-sm text-gray-600">
+          <p className="mt-3 text-sm text-[#657367]">
             Effective date:{" "}
             <time dateTime="2025-11-19">{EFFECTIVE_DATE}</time>
           </p>
         </header>
+            <p className="mb-6 rounded-xl border border-[#CDD5C9] bg-[#F3EEE8] px-4 py-3 text-xs leading-relaxed text-[#24352B]">
+              Draft policy for the Revozel demo build. Confirm the operating entity, tax registration, and contact details with qualified advisors before public launch.
+            </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-12">
           {/* Main Content */}
           <main className="min-w-0">
             <article
-              className="prose-sm md:prose-lg prose-slate max-w-none bg-white p-5 sm:p-8 md:p-12 
-                         rounded-2xl shadow-sm border border-gray-100
-                         prose-a:text-blue-600 hover:prose-a:underline prose-h3:mt-8"
+              className="prose-sm md:prose-lg prose-slate max-w-none bg-[#FFFEFA] p-5 sm:p-8 md:p-12 
+                         rounded-2xl shadow-sm border border-[#E0E2D6]
+                         prose-a:text-[#17645F] hover:prose-a:underline prose-h3:mt-8"
             >
               <p>
                 This page explains, in simple terms, how GST and taxes are
-                handled on <strong>GetVik</strong> right now and what creators
+                handled on <strong>Revozel</strong> right now and what creators
                 should keep in mind when selling digital products through the
                 platform.
               </p>
 
-              <h3 id="status">1. Current GST Status of GetVik</h3>
+              <h3 id="status">1. Current GST Status of Revozel</h3>
               <p>
-                GetVik is currently <strong>not registered under GST</strong>.
+                Revozel is currently <strong>not registered under GST</strong>.
                 That means:
               </p>
               <ul>
-                <li>GetVik does not charge GST on platform fees.</li>
-                <li>GetVik does not collect GST or GST TCS from buyers.</li>
+                <li>Revozel does not charge GST on platform fees.</li>
+                <li>Revozel does not collect GST or GST TCS from buyers.</li>
                 <li>
-                  GetVik does not file GST returns or GSTR-8 as an e-commerce
+                  Revozel does not file GST returns or GSTR-8 as an e-commerce
                   operator at this time.
                 </li>
               </ul>
@@ -62,7 +69,7 @@ export default function GstTaxesPage(): JSX.Element {
 
               <h3 id="creators">2. GST &amp; Tax Considerations for Creators</h3>
               <p>
-                As a creator selling on GetVik, <strong>you</strong> are
+                As a creator selling on Revozel, <strong>you</strong> are
                 responsible for understanding and complying with your own tax
                 obligations. In particular:
               </p>
@@ -77,27 +84,27 @@ export default function GstTaxesPage(): JSX.Element {
                   in your returns.
                 </li>
                 <li>
-                  Your income from GetVik may be taxable under the Income Tax
+                  Your income from Revozel may be taxable under the Income Tax
                   Act; you should keep proper records and consult a CA where
                   needed.
                 </li>
               </ul>
               <p>
-                GetVik does <strong>not</strong> provide individual tax advice
+                Revozel does <strong>not</strong> provide individual tax advice
                 or file returns on your behalf.
               </p>
 
               <h3 id="buyers">3. Buyer Pricing &amp; Taxes</h3>
               <p>
-                When a buyer purchases a digital product on GetVik today:
+                When a buyer purchases a digital product on Revozel today:
               </p>
               <ul>
                 <li>
                   The price shown is the amount charged to the buyer by the
-                  creator via GetVik.
+                  creator via Revozel.
                 </li>
                 <li>
-                  GetVik does not add GST on top of this price in its own name.
+                  Revozel does not add GST on top of this price in its own name.
                 </li>
                 <li>
                   If a GST-registered creator includes GST in their pricing,
@@ -106,9 +113,9 @@ export default function GstTaxesPage(): JSX.Element {
                 </li>
               </ul>
 
-              <h3 id="future">4. If GetVik Registers Under GST in the Future</h3>
+              <h3 id="future">4. If Revozel Registers Under GST in the Future</h3>
               <p>
-                If and when GetVik becomes GST-registered or qualifies as an
+                If and when Revozel becomes GST-registered or qualifies as an
                 e-commerce operator for GST purposes:
               </p>
               <ul>
@@ -122,7 +129,7 @@ export default function GstTaxesPage(): JSX.Element {
                 </li>
                 <li>
                   Creators may receive additional tax reports or summaries from
-                  GetVik to help with reconciliation.
+                  Revozel to help with reconciliation.
                 </li>
               </ul>
               <p>
@@ -136,9 +143,9 @@ export default function GstTaxesPage(): JSX.Element {
                 simple, clean records, such as:
               </p>
               <ul>
-                <li>Copies of orders and payout reports from GetVik.</li>
+                <li>Copies of orders and payout reports from Revozel.</li>
                 <li>
-                  Bank statements showing payouts received from GetVik or its
+                  Bank statements showing payouts received from Revozel or its
                   payment partners.
                 </li>
                 <li>
@@ -159,7 +166,7 @@ export default function GstTaxesPage(): JSX.Element {
                 relying on this information for compliance decisions.
               </p>
 
-              <footer className="mt-6 text-sm text-gray-600">
+              <footer className="mt-6 text-sm text-[#657367]">
                 <p>
                   Last updated:{" "}
                   <time dateTime="2025-11-19">{EFFECTIVE_DATE}</time>.
@@ -172,39 +179,39 @@ export default function GstTaxesPage(): JSX.Element {
           <aside className="hidden lg:block sticky top-20 self-start">
             <nav
               aria-label="Quick links"
-              className="bg-white border border-gray-100 rounded-xl p-4 shadow-sm"
+              className="bg-[#FFFEFA] border border-[#E0E2D6] rounded-xl p-4 shadow-sm"
             >
               <p className="text-xs font-semibold text-gray-500 mb-3">
                 On this page
               </p>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a className="hover:text-blue-600" href="#status">
+                  <a className="hover:text-[#17645F]" href="#status">
                     1. Current GST status
                   </a>
                 </li>
                 <li>
-                  <a className="hover:text-blue-600" href="#creators">
+                  <a className="hover:text-[#17645F]" href="#creators">
                     2. For creators
                   </a>
                 </li>
                 <li>
-                  <a className="hover:text-blue-600" href="#buyers">
+                  <a className="hover:text-[#17645F]" href="#buyers">
                     3. For buyers
                   </a>
                 </li>
                 <li>
-                  <a className="hover:text-blue-600" href="#future">
+                  <a className="hover:text-[#17645F]" href="#future">
                     4. Future changes
                   </a>
                 </li>
                 <li>
-                  <a className="hover:text-blue-600" href="#records">
+                  <a className="hover:text-[#17645F]" href="#records">
                     5. Record-keeping
                   </a>
                 </li>
                 <li>
-                  <a className="hover:text-blue-600" href="#disclaimer">
+                  <a className="hover:text-[#17645F]" href="#disclaimer">
                     6. Disclaimer
                   </a>
                 </li>
@@ -214,5 +221,7 @@ export default function GstTaxesPage(): JSX.Element {
         </div>
       </div>
     </section>
+      <SiteFooter />
+    </div>
   );
 }

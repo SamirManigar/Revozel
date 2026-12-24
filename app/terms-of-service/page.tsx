@@ -1,3 +1,5 @@
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import React from "react";
 import { generateTermsMetadata } from "@/lib/metadata";
 
@@ -7,9 +9,11 @@ const EFFECTIVE_DATE = "19 November 2025";
 
 export default function TermsOfServicePage() {
   return (
-    <section
+    <div className="flex min-h-screen flex-col bg-[#F7F8F5]">
+      <SiteHeader />
+      <section
       aria-labelledby="tos-heading"
-      className="bg-gray-50 text-black py-12 sm:py-20"
+      className="bg-[#F7F8F5] text-[#24352B] py-12 sm:py-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-10 items-start">
@@ -18,32 +22,35 @@ export default function TermsOfServicePage() {
             <header className="mb-8 sm:mb-12">
               <h1
                 id="tos-heading"
-                className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#2b281f]"
+                className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#244C3B]"
               >
                 Terms of Service
               </h1>
-              <p className="mt-2 text-sm text-gray-600">
+              <p className="mt-2 text-sm text-[#657367]">
                 Effective date:{" "}
                 <time dateTime="2025-11-19">{EFFECTIVE_DATE}</time>
               </p>
             </header>
+            <p className="mb-6 rounded-xl border border-[#CDD5C9] bg-[#F3EEE8] px-4 py-3 text-xs leading-relaxed text-[#24352B]">
+              Draft policy for the Revozel demo build. Confirm the operating entity, tax registration, and contact details with qualified advisors before public launch.
+            </p>
 
             <article
-              className="prose prose-lg prose-slate max-w-none bg-white p-6 sm:p-10 md:p-12 rounded-2xl shadow-sm border border-gray-100
-                         prose-a:font-medium prose-a:text-blue-600 hover:prose-a:underline
+              className="prose prose-lg prose-slate max-w-none bg-[#FFFEFA] p-6 sm:p-10 md:p-12 rounded-2xl shadow-sm border border-[#E0E2D6]
+                         prose-a:font-medium prose-a:text-[#17645F] hover:prose-a:underline
                          prose-li:mb-2 prose-p:leading-relaxed prose-h3:mt-6 prose-h3:mb-2"
             >
               <p>
                 These Terms of Service (<strong>&quot;Terms&quot;</strong>)
-                govern your use of the <strong>GetVik</strong> digital
+                govern your use of the <strong>Revozel</strong> digital
                 marketplace. By accessing or using the platform, you agree to be
                 bound by these Terms. If you do not agree, you should not use
-                GetVik.
+                Revozel.
               </p>
 
               <h3 id="acceptance">1. Acceptance</h3>
               <p>
-                By creating an account, accessing, or using GetVik, you confirm
+                By creating an account, accessing, or using Revozel, you confirm
                 that:
               </p>
               <ul>
@@ -54,7 +61,7 @@ export default function TermsOfServicePage() {
                 </li>
                 <li>
                   You agree to these Terms and our{" "}
-                  <a href="/privacy">Privacy Policy</a>.
+                  <a href="/privacy-policy">Privacy Policy</a>.
                 </li>
               </ul>
 
@@ -69,8 +76,8 @@ export default function TermsOfServicePage() {
                 <li>All activity that occurs under your account.</li>
                 <li>
                   Informing us promptly at{" "}
-                  <a href="mailto:contact.getvik@gmail.com">
-                    contact.getvik@gmail.com
+                  <a href="/contact">
+                    the Revozel contact page
                   </a>{" "}
                   if you suspect unauthorized access.
                 </li>
@@ -82,7 +89,7 @@ export default function TermsOfServicePage() {
 
               <h3 id="listings">3. Listings &amp; Content</h3>
               <p>
-                GetVik allows creators to list and sell digital products (for
+                Revozel allows creators to list and sell digital products (for
                 example, files, assets, templates, or courses). As a creator:
               </p>
               <ul>
@@ -102,12 +109,12 @@ export default function TermsOfServicePage() {
               <p>
                 We may remove or restrict any listing or content that, in our
                 reasonable opinion, violates these Terms, the law, or someone
-                else&apos;s rights, or creates risk for users or GetVik.
+                else&apos;s rights, or creates risk for users or Revozel.
               </p>
 
               <h3 id="payments-fees">4. Payments &amp; Fees</h3>
               <p>
-                Payments on GetVik are processed through third-party payment
+                Payments on Revozel are processed through third-party payment
                 gateways and payout providers. We do not store full card
                 details.
               </p>
@@ -128,13 +135,13 @@ export default function TermsOfServicePage() {
               <p>
                 Any taxes on your income or sales (for example, GST if you are
                 registered, or income tax on earnings) are your own
-                responsibility as a creator. GetVik may provide basic reports
+                responsibility as a creator. Revozel may provide basic reports
                 (such as order and payout summaries), but does not provide
                 personalised tax or legal advice.
               </p>
 
               <h3 id="prohibited">5. Prohibited Conduct</h3>
-              <p>When using GetVik, you must not:</p>
+              <p>When using Revozel, you must not:</p>
               <ul>
                 <li>
                   Engage in fraud, payment abuse, or attempts to bypass platform
@@ -156,7 +163,7 @@ export default function TermsOfServicePage() {
               <h3 id="intellectual-property">6. Intellectual Property</h3>
               <p>
                 You retain ownership of the content you create and upload to
-                GetVik. By listing or uploading content, you grant GetVik a
+                Revozel. By listing or uploading content, you grant Revozel a
                 non-exclusive, worldwide license to host, store, display, and
                 deliver your content as necessary to operate the platform
                 (including showing previews, processing orders, and delivering
@@ -164,7 +171,7 @@ export default function TermsOfServicePage() {
               </p>
               <p>
                 If you believe your intellectual property has been infringed on
-                GetVik, contact us with a clear description of the content,
+                Revozel, contact us with a clear description of the content,
                 relevant URLs, and proof of ownership so we can review and
                 respond.
               </p>
@@ -172,14 +179,14 @@ export default function TermsOfServicePage() {
               <h3 id="privacy">7. Privacy</h3>
               <p>
                 Our handling of personal data is described in the{" "}
-                <a href="/privacy">GetVik Privacy Policy</a>. By using the
+                <a href="/privacy-policy">Revozel Privacy Policy</a>. By using the
                 platform, you consent to the collection and use of your
                 information as described there.
               </p>
 
               <h3 id="termination">8. Suspension &amp; Termination</h3>
               <p>
-                We may suspend or terminate your access to GetVik if we believe
+                We may suspend or terminate your access to Revozel if we believe
                 that:
               </p>
               <ul>
@@ -198,7 +205,7 @@ export default function TermsOfServicePage() {
 
               <h3 id="disclaimer">9. Disclaimers</h3>
               <p>
-                GetVik is provided on an <strong>&quot;as is&quot;</strong> and{" "}
+                Revozel is provided on an <strong>&quot;as is&quot;</strong> and{" "}
                 <strong>&quot;as available&quot;</strong> basis. We do not make
                 any promises that:
               </p>
@@ -216,7 +223,7 @@ export default function TermsOfServicePage() {
 
               <h3 id="liability">10. Limitation of Liability</h3>
               <p>
-                To the maximum extent permitted by law, GetVik will not be
+                To the maximum extent permitted by law, Revozel will not be
                 liable for:
               </p>
               <ul>
@@ -231,14 +238,14 @@ export default function TermsOfServicePage() {
               </ul>
               <p>
                 Where our liability cannot be excluded, it is limited to the
-                total amount you paid to GetVik (for platform fees, if any)
+                total amount you paid to Revozel (for platform fees, if any)
                 during the 12 months immediately before the event giving rise to
                 the claim, to the extent allowed by law.
               </p>
 
               <h3 id="indemnity">11. Indemnity</h3>
               <p>
-                You agree to indemnify and hold harmless GetVik from and against
+                You agree to indemnify and hold harmless Revozel from and against
                 any claims, losses, or expenses (including reasonable legal
                 fees) arising out of:
               </p>
@@ -278,14 +285,14 @@ export default function TermsOfServicePage() {
                 We may update these Terms from time to time. When we make
                 material changes, we will update the effective date at the top
                 of this page and may provide additional notice (for example, via
-                email or in-app messages). Your continued use of GetVik after
+                email or in-app messages). Your continued use of Revozel after
                 changes take effect constitutes your acceptance of the updated
                 Terms.
               </p>
 
               <h3 id="third-party">15. Third-party Services</h3>
               <p>
-                GetVik may link to or integrate with third-party services (such
+                Revozel may link to or integrate with third-party services (such
                 as payment gateways or analytics tools). We are not responsible
                 for those third parties, their terms, or their actions. Your use
                 of any third-party service is subject to their own terms and
@@ -301,28 +308,26 @@ export default function TermsOfServicePage() {
                 <li>
                   These Terms, together with our Privacy Policy and any creator
                   or platform-specific agreements, form the entire agreement
-                  between you and GetVik regarding your use of the platform.
+                  between you and Revozel regarding your use of the platform.
                 </li>
               </ul>
 
               <h3 id="grievance">17. Contact &amp; Support</h3>
-              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 not-prose">
-                <p className="text-sm font-semibold text-[#2b281f]">Contact</p>
-                <p className="text-sm text-gray-600">GetVik</p>
-                <p className="text-sm text-gray-600">Meerut, Uttar Pradesh, India</p>
-                <p className="text-sm text-gray-600">
-                  Email:{" "}
+              <div className="bg-[#F7F8F5] p-4 rounded-lg border border-[#E0E2D6] not-prose">
+                <p className="text-sm font-semibold text-[#244C3B]">Contact</p>
+                <p className="text-sm text-[#657367]">Revozel</p>
+                <p className="text-sm text-[#657367]">
+                  Contact:{" "}
                   <a
-                    href="mailto:contact.getvik@gmail.com"
-                    className="text-blue-600 hover:underline"
+                    href="/contact"
+                    className="text-[#17645F] hover:underline"
                   >
-                    contact.getvik@gmail.com
+                    the Revozel contact page
                   </a>
                 </p>
-                <p className="text-sm text-gray-600">Phone: +91 </p>
               </div>
 
-              <footer className="mt-6 text-sm text-gray-600">
+              <footer className="mt-6 text-sm text-[#657367]">
                 <p>
                   Last updated:{" "}
                   <time dateTime="2025-11-19">{EFFECTIVE_DATE}</time>.
@@ -335,57 +340,57 @@ export default function TermsOfServicePage() {
           <aside className="hidden lg:block sticky top-20 self-start">
             <nav
               aria-label="Quick links"
-              className="bg-white border border-gray-100 rounded-xl p-4 shadow-sm"
+              className="bg-[#FFFEFA] border border-[#E0E2D6] rounded-xl p-4 shadow-sm"
             >
               <p className="text-xs font-semibold text-gray-500 mb-3">
                 On this page
               </p>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a className="block hover:text-blue-600" href="#acceptance">
+                  <a className="block hover:text-[#17645F]" href="#acceptance">
                     1. Acceptance
                   </a>
                 </li>
                 <li>
-                  <a className="block hover:text-blue-600" href="#accounts">
+                  <a className="block hover:text-[#17645F]" href="#accounts">
                     2. Accounts
                   </a>
                 </li>
                 <li>
-                  <a className="block hover:text-blue-600" href="#listings">
+                  <a className="block hover:text-[#17645F]" href="#listings">
                     3. Listings
                   </a>
                 </li>
                 <li>
-                  <a className="block hover:text-blue-600" href="#payments-fees">
+                  <a className="block hover:text-[#17645F]" href="#payments-fees">
                     4. Payments
                   </a>
                 </li>
                 <li>
-                  <a className="block hover:text-blue-600" href="#prohibited">
+                  <a className="block hover:text-[#17645F]" href="#prohibited">
                     5. Prohibited
                   </a>
                 </li>
                 <li>
                   <a
-                    className="block hover:text-blue-600"
+                    className="block hover:text-[#17645F]"
                     href="#intellectual-property"
                   >
                     6. IP
                   </a>
                 </li>
                 <li>
-                  <a className="block hover:text-blue-600" href="#termination">
+                  <a className="block hover:text-[#17645F]" href="#termination">
                     8. Termination
                   </a>
                 </li>
                 <li>
-                  <a className="block hover:text-blue-600" href="#liability">
+                  <a className="block hover:text-[#17645F]" href="#liability">
                     10. Liability
                   </a>
                 </li>
                 <li>
-                  <a className="block hover:text-blue-600" href="#grievance">
+                  <a className="block hover:text-[#17645F]" href="#grievance">
                     17. Contact
                   </a>
                 </li>
@@ -395,5 +400,7 @@ export default function TermsOfServicePage() {
         </div>
       </div>
     </section>
+      <SiteFooter />
+    </div>
   );
 }

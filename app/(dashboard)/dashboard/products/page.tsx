@@ -27,6 +27,7 @@ export default function DashboardProductsPage() {
   };
 
   const handleDelete = (id: string, title: string) => {
+    if (!window.confirm(`Remove "${title}" from the shared catalogue? This updates the storefront and marketplace immediately.`)) return;
     deleteProduct(id);
     toast.success(`Removed "${title}" from the shared catalogue.`);
   };
@@ -62,7 +63,7 @@ export default function DashboardProductsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by title or category..."
-            className="w-full rounded-lg border border-[#CDD5C9] bg-[#FFFEFA] py-2 pl-9 pr-3 text-sm text-[#24352B] focus:border-[#17645F] focus:outline-none"
+            className="min-h-11 w-full rounded-lg border border-[#CDD5C9] bg-[#FFFEFA] py-2 pl-9 pr-3 text-sm text-[#24352B] focus:border-[#17645F] focus:outline-none"
           />
         </div>
 
@@ -71,8 +72,8 @@ export default function DashboardProductsPage() {
             onClick={() => setScope('my_store')}
             className={
               scope === 'my_store'
-                ? 'rounded-md bg-[#244C3B] px-3 py-1.5 text-[#F3EEE8]'
-                : 'px-3 py-1.5 text-[#657367] hover:text-[#24352B]'
+                ? 'min-h-10 rounded-md bg-[#244C3B] px-3 py-2 text-[#F3EEE8]'
+                : 'min-h-10 px-3 py-2 text-[#657367] hover:text-[#24352B]'
             }
           >
             Revozel Demo Store
@@ -81,8 +82,8 @@ export default function DashboardProductsPage() {
             onClick={() => setScope('all')}
             className={
               scope === 'all'
-                ? 'rounded-md bg-[#244C3B] px-3 py-1.5 text-[#F3EEE8]'
-                : 'px-3 py-1.5 text-[#657367] hover:text-[#24352B]'
+                ? 'min-h-10 rounded-md bg-[#244C3B] px-3 py-2 text-[#F3EEE8]'
+                : 'min-h-10 px-3 py-2 text-[#657367] hover:text-[#24352B]'
             }
           >
             All Catalogue ({products.length})
@@ -92,7 +93,51 @@ export default function DashboardProductsPage() {
 
       {/* Table */}
       <div className="overflow-hidden rounded-xl border border-[#E0E2D6] bg-[#FFFEFA]">
-        <div className="overflow-x-auto">
+        {/* Mobile card list */}
+        {list.length === 0 ? (
+          <p className="px-5 py-10 text-center text-sm text-[#657367]">No products match this filter.</p>
+        ) : (
+          <ul className="divide-y divide-[#E0E2D6] md:hidden">
+            {list.map((product) => (
+              <li key={product.id} className="space-y-3 px-4 py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#24352B]">{product.title}</p>
+                    <p className="mt-0.5 text-xs text-[#657367]">
+                      {product.category} · {product.version} · @{product.creatorHandle}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#657367]">{PRODUCT_TYPE_LABELS[product.productType]}</p>
+                  </div>
+                  <span className="shrink-0 font-semibold text-[#24352B]">
+                    {product.price === 0 ? 'Free' : `₹${product.price.toLocaleString('en-IN')}`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <select
+                    aria-label={`Visibility for ${product.title}`}
+                    value={product.visibility}
+                    onChange={(e) => handleVisibilityChange(product.id, e.target.value as ProductVisibility)}
+                    className="min-h-11 flex-1 rounded-lg border border-[#CDD5C9] bg-[#F7F8F5] px-2.5 py-2 text-xs font-medium text-[#24352B] focus:border-[#17645F] focus:outline-none"
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="published_listed">Published &amp; Listed</option>
+                    <option value="published_unlisted">Published &amp; Unlisted</option>
+                  </select>
+                  <Link href={`/product/${product.slug}`} aria-label={`Preview ${product.title}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#E0E2D6] text-[#657367]">
+                    <ExternalLink className="h-4 w-4" />
+                  </Link>
+                  <Link href={`/dashboard/products/${product.id}`} aria-label={`Edit ${product.title}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#E0E2D6] text-[#657367]">
+                    <Pencil className="h-4 w-4" />
+                  </Link>
+                  <button onClick={() => handleDelete(product.id, product.title)} aria-label={`Delete ${product.title}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#E0E2D6] text-[#B43C22]">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#E0E2D6] bg-[#F7F8F5] text-[11px] font-semibold uppercase tracking-wider text-[#657367]">
               <tr>
@@ -104,6 +149,9 @@ export default function DashboardProductsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E0E2D6]">
+              {list.length === 0 && (
+                <tr><td colSpan={5} className="px-5 py-10 text-center text-sm text-[#657367]">No products match this filter.</td></tr>
+              )}
               {list.map((product) => (
                 <tr key={product.id} className="hover:bg-[#F7F8F5]/60">
                   <td className="px-5 py-4">
@@ -137,21 +185,24 @@ export default function DashboardProductsPage() {
                       <Link
                         href={`/product/${product.slug}`}
                         title="Preview public page"
-                        className="rounded-lg border border-[#E0E2D6] p-1.5 text-[#657367] hover:bg-[#E8F0E6] hover:text-[#244C3B]"
+                        aria-label={`Preview ${product.title}`}
+                        className="rounded-lg border border-[#E0E2D6] p-2.5 text-[#657367] hover:bg-[#E8F0E6] hover:text-[#244C3B]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </Link>
                       <Link
                         href={`/dashboard/products/${product.id}`}
                         title="Edit product"
-                        className="rounded-lg border border-[#E0E2D6] p-1.5 text-[#657367] hover:bg-[#E8F0E6] hover:text-[#244C3B]"
+                        aria-label={`Edit ${product.title}`}
+                        className="rounded-lg border border-[#E0E2D6] p-2.5 text-[#657367] hover:bg-[#E8F0E6] hover:text-[#244C3B]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </Link>
                       <button
                         onClick={() => handleDelete(product.id, product.title)}
                         title="Delete product"
-                        className="rounded-lg border border-[#E0E2D6] p-1.5 text-[#B43C22] hover:bg-[#FF6845]/10"
+                        aria-label={`Delete ${product.title}`}
+                        className="rounded-lg border border-[#E0E2D6] p-2.5 text-[#B43C22] hover:bg-[#FF6845]/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

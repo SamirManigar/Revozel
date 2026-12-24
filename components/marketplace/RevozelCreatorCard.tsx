@@ -64,7 +64,7 @@ export function RevozelCreatorCard({
             <BadgeCheck className="h-4 w-4 shrink-0 text-[#17645F]" aria-label="Verified demo creator" />
           )}
         </div>
-        <p className="text-[12px] text-[#7B857B]">@{creator.handle}</p>
+        <p className="text-[12px] text-[#5F6E62]">@{creator.handle}</p>
 
         <p className="mt-2 text-[13.5px] leading-relaxed text-[#5B695D] line-clamp-2">
           {creator.headline}

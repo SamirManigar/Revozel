@@ -1,4 +1,3 @@
-import api from '../lib/api';
 
 interface AutofillResponse {
   description: string;

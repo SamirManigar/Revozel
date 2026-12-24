@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/seo';
 import { REVOZEL_CATEGORIES, categoryToSlug } from '@/types/revozel';
 import { SEED_CREATORS, SEED_PRODUCTS } from '@/data/catalog';
+import { getAllPosts } from '@/lib/mdx';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -17,6 +18,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/help',
     '/privacy-policy',
     '/terms-of-service',
+    '/gst-taxes',
+    '/contact',
+    '/blog',
   ].map((route) => ({
     url: `${siteConfig.url}${route}`,
     lastModified: now,
@@ -47,5 +51,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...storeRoutes, ...productRoutes];
+  const blogRoutes = getAllPosts().map((post) => ({
+    url: `${siteConfig.url}/blog/${post.slug}`,
+    lastModified: new Date(post.date),
+    changeFrequency: 'monthly' as const,
+    priority: 0.6,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...storeRoutes, ...productRoutes, ...blogRoutes];
 }

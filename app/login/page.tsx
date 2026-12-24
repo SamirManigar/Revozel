@@ -7,17 +7,33 @@ import { signIn } from 'next-auth/react';
 import { Loader2, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { RevozelLogo } from '@/components/brand/RevozelLogo';
+import { createClient } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('demo@revozel.com');
-  const [password, setPassword] = useState('password');
+  const supabaseConfigured = isSupabaseConfigured();
+  const [email, setEmail] = useState(supabaseConfigured ? '' : 'demo@revozel.com');
+  const [password, setPassword] = useState(supabaseConfigured ? '' : 'password');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
+      if (supabaseConfigured) {
+        const supabase = createClient();
+        const { error } = await supabase!.auth.signInWithPassword({ email, password });
+        if (error) {
+          toast.error(error.message);
+        } else {
+          toast.success('Signed in to Revozel.');
+          const next = new URLSearchParams(window.location.search).get('next');
+          router.push(next && next.startsWith('/') ? next : '/dashboard');
+          router.refresh();
+        }
+        return;
+      }
       const res = await signIn('credentials', {
         email,
         password,
@@ -50,7 +66,7 @@ export default function LoginPage() {
           Log in to Revozel
         </h1>
         <p className="mt-1.5 text-sm text-[#657367]">
-          Demo credentials are active until Supabase Auth environment variables are connected.
+          {supabaseConfigured ? 'Sign in with your Revozel account.' : 'Demo credentials are active until Supabase Auth environment variables are connected.'}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -90,7 +106,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 rounded-xl border border-[#E0E2D6] bg-[#F7F8F5] p-3.5 text-xs text-[#657367]">
+        {!supabaseConfigured && (<div className="mt-6 rounded-xl border border-[#E0E2D6] bg-[#F7F8F5] p-3.5 text-xs text-[#657367]">
           <p className="font-semibold text-[#24352B] flex items-center gap-1.5">
             <Lock className="h-3.5 w-3.5 text-[#17645F]" />
             Demo Accounts (password: <code>password</code>)
@@ -110,7 +126,7 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
-        </div>
+        </div>)}
 
         <p className="mt-6 text-center text-xs text-[#657367]">
           New to Revozel?{' '}

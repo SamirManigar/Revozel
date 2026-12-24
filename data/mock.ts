@@ -1,4 +1,4 @@
-import { IStoreProduct, IStoreCreator, ICreatorOrder, IPlan, ICart, IReview } from "@/types/types";
+import { IStoreProduct, IStoreCreator, ICreatorOrder, IPlan, ICart, IReview, IFullProduct } from "@/types/types";
 import { ISubscription, IInvoice } from "@/types/billing";
 import { IPayout, PayoutStatus } from "@/types/payout.interface";
 
@@ -11,16 +11,16 @@ export const mockRevenueData = {
 
 export const mockCreator: IStoreCreator = {
   _id: "mock-creator-id",
-  storeName: "GetVik Demo Store",
-  bio: "Welcome to the official demo store of GetVik. We sell high-quality digital products.",
-  profileImageUrl: "https://ui-avatars.com/api/?name=GetVik&background=random",
+  storeName: "Revozel Demo Store",
+  bio: "Welcome to the official demo store of Revozel. We sell high-quality digital products.",
+  profileImageUrl: "https://ui-avatars.com/api/?name=Revozel&background=random",
   coverImageUrl: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80",
   socials: {
-    x: "https://twitter.com/getvik",
-    instagram: "https://instagram.com/getvik",
-    website: "https://getvik.com",
+    x: "https://x.com/revozel",
+    instagram: "https://instagram.com/revozel",
+    website: "https://revozel.com",
   },
-  storeSlug: "getvik-demo",
+  storeSlug: "revozel-demo",
 };
 
 export const mockCreator2: IStoreCreator = {
@@ -241,7 +241,7 @@ export const mockCart: ICart = {
         media: mockProducts[0].media,
         creatorId: mockCreator,
         category: "Templates",
-      } as any, // Casting for simplicity in mock
+      } as unknown as IFullProduct, // Mock shape differs from catalogue type
       quantity: 1,
     },
   ],

@@ -58,6 +58,7 @@ export const updateStoreSettings = async (data: StoreUpdateData) => {
 };
 
 export const updatePayoutSettings = async (data: PayoutUpdateData) => {
+  void data;
   await new Promise((resolve) => setTimeout(resolve, 500));
   return { message: "Payout settings updated" };
 };
@@ -79,8 +80,8 @@ export const fetchUserProfile = async () => {
   return {
     user: {
       _id: "mock-creator-id",
-      name: "GetVik Demo",
-      email: "demo@getvik.com",
+      name: "Revozel Demo",
+      email: "demo@revozel.com",
       phone: "1234567890",
       role: "Creator",
       isVerified: true,

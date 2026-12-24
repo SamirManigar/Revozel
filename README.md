@@ -88,7 +88,7 @@ app/
 ├── register/page.tsx                 # Demo registration flow
 ├── forgot-password/page.tsx          # Password reset request (simulated)
 ├── reset-password/page.tsx           # Password reset form (simulated)
-├── cart/page.tsx                     # Cart landing view
+├── cart/page.tsx                     # Multi-item cart (offer toggle per line, live catalogue prices)
 ├── checkout/page.tsx                 # Honest test-mode checkout (no real charges)
 ├── order-complete/page.tsx           # Test-mode order confirmation
 ├── account/                          # Buyer library: overview, orders, downloads, courses, settings
@@ -131,15 +131,20 @@ docs/DEPLOYMENT.md                    # Supabase, Auth, Payments, Gemini & Verce
 public/brand/                         # Vector logo SVGs
 ```
 
-### Legacy GetVik Files Still Present (Untouched for Reference)
+### Legacy GetVik Files Still Present (Phase A cleanup done, 23 Dec 2026)
 
-These files remain from the original MIT repository and have **not** yet been deleted or fully migrated:
-- `content/blog/*.mdx` and `app/blog/...` (original GetVik blog posts & routes)
-- `app/about-us/`, `app/contact/`, `app/privacy-policy/`, `app/terms-of-service/`, `app/gst-taxes/`
-- `app/signin/` and `app/signup/` (already redirect to `/login` and `/register`)
-- `app/onboarding/`, `app/profile/`, `app/verify-email/`, `app/payment/callback/`, `app/subscription/callback/`
-- `app/(dashboard)/dashboard/subscription/` and `app/(dashboard)/dashboard/transactions/`
-- `data/mock.ts`, `services/*.ts` (original mock service stubs)
+User-facing GetVik branding was removed in Phase A. Remaining legacy pieces are
+non-branded mock/internal code, kept for reference until Phase B replaces them:
+- `app/signin/` and `app/signup/` (redirect to `/login` and `/register`)
+- `app/onboarding/`, `app/verify-email/`, `app/payment/callback/`, `app/subscription/callback/`
+- `data/mock.ts`, `services/*.ts` (original mock service stubs; demo names rebranded)
+- `app/about-us/` redirects to `/about`; `app/profile/` redirects to `/account`;
+  `/dashboard/subscription` redirects to `/dashboard/billing`;
+  `/dashboard/transactions` redirects to `/dashboard/orders`
+- Blog posts were renamed/rebranded (`why-i-built-revozel`, `payouts-explained`,
+  `importance-upi-digital-products`) with permanent redirects from the old slugs
+- The only remaining "GetVik" mentions are the MIT attribution on `/about` and
+  the preserved `LICENSE` copyright notice
 
 ---
 
@@ -155,6 +160,7 @@ These files remain from the original MIT repository and have **not** yet been de
 - Editing/creating a product in `/dashboard/products` or changing visibility (`draft` / `published_listed` / `published_unlisted`) immediately updates `/marketplace`, `/product/[slug]`, and `/store/[handle]`.
 - Store Editor (`/dashboard/store`) updates theme (`editorial-ivory`, `evergreen-studio`, `sage-minimal`), bio, SEO metadata, section ordering, and section visibility live on `/store/revozel-demo`.
 - Sticky mobile purchase bar on `/product/[slug]` synced with `Self-install` vs `Assisted installation`.
+- Multi-item cart (`context/CartContext.tsx`, localStorage `revozel_cart_v1`): stores product + delivery choice only, prices resolved live from the shared catalogue; `/checkout?source=cart` creates one demo order for all items.
 - Marketplace live search (`?q=`), category/type/price/creator filtering, sorting, active filter chips, mobile bottom-sheet filter drawer, and grid/compact list toggle.
 - Working system specifications on listings (problem solved, expected result, supported apps, dependencies, API cost estimates, setup difficulty, last-tested date, changelog).
 - Clean production build (`npm run build` passed `0` errors, `73/73` routes).
@@ -168,27 +174,50 @@ These files remain from the original MIT repository and have **not** yet been de
 - **Analytics & Reviews:** No fabricated live visitor graphs. Analytics page honestly awaits event ingestion.
 - **AI Features:** `GEMINI_API_KEY` is optional and not wired yet. Core platform runs without it.
 - **Deployment:** Vercel plugin sign-in / deployment has not been run yet.
-- **Automated Visual QA:** Build & compilation passed, and two 404 images spotted in server logs were fixed, **but** full multi-viewport browser QA (desktop/tablet/mobile screenshots, console check, form interactions across all routes) has not yet been completed.
+- **Automated Visual QA:** Completed in Phase A (23 Dec 2026): 30 routes x
+  390/768/1280px in headless Chromium — zero console errors, zero failed
+  requests, zero broken images, zero horizontal page overflow after fixes.
+  Cart-to-checkout-to-orders flow was also exercised end-to-end in the browser.
 
 ---
 
 ## 5. Roadmap — What To Do Next (Recommended Order for Muse AI)
 
-### Phase A: Frontend Polish & Legacy Cleanup (Immediate Priority)
-1. **Run a real build + visual QA pass** across `390px` (mobile), `768px` (tablet), and `1280px+` (desktop) using Chrome DevTools / Playwright. Fix any spacing, overflow, or contrast issues.
-2. **Audit remaining images** in `data/catalog.ts` and `public/` to ensure zero 404s or broken thumbnails.
-3. **Consolidate & polish remaining legacy routes:**
-   - Replace/rebrand GetVik references in `app/about-us/`, `app/contact/`, `app/privacy-policy/`, `app/terms-of-service/`, `app/gst-taxes/`, and `content/blog/` (or redirect legacy duplicates cleanly to `/about`, `/help`, `/resources`).
-   - Polish visual styling inside `/dashboard/store` live preview, `/dashboard/products`, `/checkout`, and `/admin` for even tighter mobile UX (e.g., card views for tables on narrow phones instead of horizontal table scrolling).
-4. **Upgrade cart support:** Currently `/product/[slug]` routes straight to `/checkout?product=...&offer=...` and `/cart` is a lightweight bridge page. Either wire multi-item cart checkout via `CartContext` or simplify the header bag icon into a quick Library/Checkout shortcut if single-item direct checkout is preferred.
-5. **Add subtle motion & micro-interactions** (respecting `prefers-reduced-motion`) without hurting performance or looking flashy.
+### Phase A: Frontend Polish & Legacy Cleanup — DONE (23 Dec 2026, branch `feat/phase-a-frontend-polish`)
+1. ✅ Multi-viewport visual QA (390/768/1280) + fixes: legacy double headers on
+   `/cart`/`/checkout`, duplicate page titles, contrast (muted text, coral CTAs),
+   touch targets, Netflix-logo seed image replaced, fake verified badges removed
+   from demo seed creators.
+2. ✅ Image audit: zero broken images across audited routes.
+3. ✅ Legacy consolidation: `/about-us`→`/about`, `/profile`→`/account`,
+   contact/privacy/terms/GST rebranded with draft-policy notices, blog rebuilt
+   in Revozel style with renamed posts + redirects. Mobile card layouts replace
+   clipped tables in Seller Dashboard and Admin; Admin gained mobile navigation.
+4. ✅ **Cart decision: multi-item cart wired properly.** `CartContext` stores
+   product reference + Self-install/Assisted-setup choice only; prices resolve
+   live from the shared catalogue. `/cart` lists items with offer toggles;
+   `/checkout?source=cart` checks out all items as one demo order and clears
+   the cart. Single-item direct checkout (`?product=&offer=`) still works.
+5. ✅ Subtle micro-interactions (card lift on hover-capable devices, drawer/
+   search entrances, press feedback) gated by `prefers-reduced-motion`.
+6. ✅ `npm run build` passes and `npm run lint` is clean (24 pre-existing
+   legacy-service lint errors fixed).
 
-### Phase B: Supabase Backend & Auth
-1. Connect a Supabase project and run `supabase/migrations/0001_revozel_schema.sql` (plus seed script for initial categories/creators/products).
-2. Replace `next-auth` demo credentials in `lib/auth.ts` with Supabase Auth (SSR cookies + email/password + OAuth).
-3. Protect `/dashboard`, `/account`, and `/admin` routes via server-side auth & role checks (`middleware.ts` + layout checks).
-4. Replace `RevozelStoreContext` `localStorage` mutations with Supabase Server Actions / Route Handlers using Zod validation and strict RLS enforcement.
-5. Create private bucket `revozel-private-assets` and implement `/api/downloads/[fileId]` that verifies `product_entitlements` before returning a short-lived signed URL.
+### Phase B: Supabase Backend & Auth — code done on `feat/phase-b-supabase-paddle` (23 Dec 2026), awaiting owner credentials
+1. ✅ Supabase SSR auth (email/password, callback, reset), middleware session
+   refresh + route protection + server-verified admin role when configured;
+   honest demo mode preserved when unconfigured.
+2. ✅ Migration `0002` (profiles/roles, paddle_customers, subscriptions,
+   paddle_events, entitlement view, RLS) + Paddle Sandbox plan checkout,
+   signed idempotent webhooks, DB-backed entitlements (never localStorage).
+   See `docs/PADDLE.md` activation checklist. Not yet verified against a real
+   Supabase project / Paddle simulator — no credentials in env yet.
+3. ⏳ Owner: create Supabase project, run migrations 0001+0002, set auth
+   redirect URLs + env vars, deploy preview, create webhook destination,
+   simulator-test (incl. UPI AutoPay).
+4. Later: replace `RevozelStoreContext` `localStorage` catalogue mutations
+   with Supabase Server Actions / Route Handlers + strict RLS; private
+   bucket `revozel-private-assets` + `/api/downloads/[fileId]` signed URLs.
 
 ### Phase C: Real Payments, Entitlements & Notifications
 1. Confirm Indian marketplace entity eligibility for split settlements (Razorpay Route / Cashfree Easy Split / Stripe Connect).

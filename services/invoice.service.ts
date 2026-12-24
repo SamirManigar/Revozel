@@ -1,4 +1,3 @@
-import api from "@/lib/api";
 import { IInvoice } from "@/types/billing";
 
 import { mockInvoices } from "@/data/mock";

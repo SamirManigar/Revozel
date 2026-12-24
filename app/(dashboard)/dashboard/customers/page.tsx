@@ -32,7 +32,7 @@ export default function DashboardCustomersPage() {
 
       {customers.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#CDD5C9] bg-[#FFFEFA] p-12 text-center">
-          <Users className="mx-auto h-8 w-8 text-[#879187]" />
+          <Users className="mx-auto h-8 w-8 text-[#6B7A6E]" />
           <h2 className="mt-3 font-heading text-base font-bold text-[#24352B]">No buyers recorded yet</h2>
           <p className="mt-1 text-sm text-[#657367]">
             Customers appear automatically when test-mode checkouts or free claims are completed.
@@ -40,7 +40,19 @@ export default function DashboardCustomersPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-[#E0E2D6] bg-[#FFFEFA]">
-          <table className="w-full text-left text-sm">
+          <ul className="divide-y divide-[#E0E2D6] md:hidden">
+            {customers.map((c) => (
+              <li key={c.email} className="flex items-start justify-between gap-3 px-4 py-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#24352B]">{c.name}</p>
+                  <p className="break-all text-xs text-[#657367]">{c.email}</p>
+                  <p className="mt-0.5 text-xs text-[#657367]">{c.orders} demo order{c.orders === 1 ? '' : 's'}</p>
+                </div>
+                <span className="shrink-0 font-semibold text-[#24352B]">₹{c.spend.toLocaleString('en-IN')}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block"><table className="w-full text-left text-sm">
             <thead className="border-b border-[#E0E2D6] bg-[#F7F8F5] text-[11px] font-semibold uppercase tracking-wider text-[#657367]">
               <tr>
                 <th className="px-5 py-3">Customer</th>
@@ -62,7 +74,7 @@ export default function DashboardCustomersPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

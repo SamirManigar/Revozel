@@ -26,6 +26,7 @@ const footerGroups = [
     title: 'Resources',
     links: [
       { label: 'Guides & Playbooks', href: '/resources' },
+      { label: 'Blog', href: '/blog' },
       { label: 'About', href: '/about' },
       { label: 'Help Center', href: '/help' },
       { label: 'Demo Storefront', href: '/store/revozel-demo' },
@@ -67,12 +68,12 @@ export function SiteFooter() {
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A5C3AA]">
                   {group.title}
                 </h3>
-                <ul className="mt-3.5 space-y-2.5">
+                <ul className="mt-2 space-y-0.5">
                   {group.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-sm text-[#F3EEE8]/85 transition-colors hover:text-white"
+                        className="inline-block py-1.5 text-sm text-[#F3EEE8]/85 transition-colors hover:text-white"
                       >
                         {link.label}
                       </Link>

@@ -221,7 +221,7 @@ export default function StoreEditorPage() {
                     'flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-sm',
                     section.visible
                       ? 'border-[#CDD5C9] bg-[#F7F8F5] text-[#24352B]'
-                      : 'border-[#E0E2D6] bg-[#FFFEFA] text-[#879187]'
+                      : 'border-[#E0E2D6] bg-[#FFFEFA] text-[#6B7A6E]'
                   )}
                 >
                   <span className="font-medium truncate">{section.label}</span>

@@ -115,7 +115,7 @@ export function OnboardingForm() {
           </label>
           <div className="flex overflow-hidden rounded-lg border border-white/10 bg-white/5">
             <span className="inline-flex items-center px-3 text-sm text-gray-400 bg-white/5 border-r border-white/10">
-              getvik.live/store/
+              /store/
             </span>
             <input
               id="desiredSlug"
@@ -144,7 +144,7 @@ export function OnboardingForm() {
             <p className="mt-1 text-xs text-gray-500">
               Your store link will be:{' '}
               <span className="text-gray-300">
-                getvik.live/store/{generateSlugPreview()}
+                /store/{generateSlugPreview()}
               </span>
             </p>
           )}

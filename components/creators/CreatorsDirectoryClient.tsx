@@ -41,7 +41,7 @@ export function CreatorsDirectoryClient() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search creators by name, skill, or specialty..."
-            className="w-full rounded-lg border border-[#CDD5C9] bg-[#FFFEFA] py-2.5 pl-10 pr-4 text-sm text-[#24352B] placeholder:text-[#879187] focus:border-[#17645F] focus:outline-none"
+            className="w-full rounded-lg border border-[#CDD5C9] bg-[#FFFEFA] py-2.5 pl-10 pr-4 text-sm text-[#24352B] placeholder:text-[#6B7A6E] focus:border-[#17645F] focus:outline-none"
           />
         </div>
       </div>

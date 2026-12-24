@@ -165,7 +165,7 @@ export function RevozelProductCard({
 
             <div className="flex shrink-0 items-baseline gap-1.5">
               {product.compareAtPrice && product.compareAtPrice > product.price && (
-                <span className="tabular-nums text-[11.5px] text-[#7B857B] line-through">
+                <span className="tabular-nums text-[11.5px] text-[#5F6E62] line-through">
                   ₹{product.compareAtPrice.toLocaleString('en-IN')}
                 </span>
               )}

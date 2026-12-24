@@ -48,6 +48,16 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  async redirects() {
+    return [
+      // Legacy GetVik-era URLs consolidated into Revozel routes.
+      { source: '/blog/getvik-payouts-explained', destination: '/blog/payouts-explained', permanent: true },
+      { source: '/blog/why-i-built-getvik', destination: '/blog/why-i-built-revozel', permanent: true },
+      { source: '/blog/Importance_upi_digital_products', destination: '/blog/importance-upi-digital-products', permanent: true },
+      { source: '/blog/category/getvik', destination: '/blog/category/revozel', permanent: true },
+    ];
+  },
+
   async headers() {
     const csp = [
       "default-src 'self'",

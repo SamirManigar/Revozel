@@ -16,7 +16,7 @@ export function ShareStoreButton({ storeName, storeSlug, variant = 'pill' }: Sha
     const handleShare = async () => {
         const url = `${window.location.origin}/store/${storeSlug}`;
         const shareData = {
-            title: `${storeName} on GetVik`,
+            title: `${storeName} on Revozel`,
             text: `Check out ${storeName}'s store!`,
             url: url,
         };

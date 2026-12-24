@@ -5,228 +5,146 @@ import { format } from 'date-fns';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { BlogBreadcrumb } from '@/components/blog/BlogBreadcrumb';
-import { BlogAuthor } from '@/components/blog/BlogAuthor';
-import { BlogShare } from '@/components/blog/BlogShare';
-import { RelatedPosts } from '@/components/blog/RelatedPosts';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { RevozelBlogCard } from '@/components/blog/RevozelBlogCard';
 
 interface Props {
-    params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-    const posts = getAllPosts();
-    return posts.map((post) => ({
-        slug: post.slug,
-    }));
+  return getAllPosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
-    const { slug } = await params;
-    try {
-        const post = getPostBySlug(slug);
-        return {
-            title: `${post.title} - GetVik Blog`,
-            description: post.excerpt,
-            openGraph: {
-                title: post.title,
-                description: post.excerpt,
-                type: 'article',
-                publishedTime: post.date,
-                authors: [post.author?.name || 'GetVik Team'],
-                images: post.coverImage ? [{ url: post.coverImage }] : [],
-            },
-            twitter: {
-                card: 'summary_large_image',
-                title: post.title,
-                description: post.excerpt,
-                images: post.coverImage ? [post.coverImage] : [],
-            },
-        };
-    } catch {
-        return {
-            title: 'Blog Post Not Found',
-        };
-    }
+  const { slug } = await params;
+  try {
+    const post = getPostBySlug(slug);
+    return {
+      title: post.title,
+      description: post.excerpt,
+      openGraph: {
+        title: post.title,
+        description: post.excerpt,
+        type: 'article',
+        publishedTime: post.date,
+        authors: [post.author?.name || 'Revozel Team'],
+        images: post.coverImage ? [{ url: post.coverImage }] : [],
+      },
+      twitter: {
+        card: 'summary_large_image' as const,
+        title: post.title,
+        description: post.excerpt,
+        images: post.coverImage ? [post.coverImage] : [],
+      },
+    };
+  } catch {
+    return { title: 'Article not found' };
+  }
 }
 
 export default async function BlogPostPage({ params }: Props) {
-    const { slug } = await params;
-    let post;
-    try {
-        post = getPostBySlug(slug);
-    } catch {
-        notFound();
-    }
+  const { slug } = await params;
+  let post;
+  try {
+    post = getPostBySlug(slug);
+  } catch {
+    notFound();
+  }
 
-    // Get related posts
-    const allPosts = getAllPosts();
-    const relatedPosts = allPosts
-        .filter(p => p.slug !== post.slug && (
-            p.category === post.category ||
-            p.tags?.some(tag => post.tags?.includes(tag))
-        ))
-        .slice(0, 3);
+  const relatedPosts = getAllPosts()
+    .filter(
+      (p) =>
+        p.slug !== post.slug &&
+        (p.category === post.category || p.tags?.some((tag) => post.tags?.includes(tag)))
+    )
+    .slice(0, 3);
 
-    const breadcrumbItems = [];
-    if (post.category) {
-        breadcrumbItems.push({
-            label: post.category,
-            href: `/blog/category/${post.category.toLowerCase().replace(/ /g, '-')}`
-        });
-    }
-    breadcrumbItems.push({
-        label: post.title,
-    });
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F7F8F5]">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 pb-24 sm:px-6 lg:pb-14">
+        <nav aria-label="Breadcrumb" className="text-xs font-medium text-[#657367]">
+          <Link href="/blog" className="inline-block py-1.5 font-semibold text-[#17645F] hover:underline">
+            Blog
+          </Link>
+          {post.category && (
+            <>
+              {' / '}
+              <Link
+                href={`/blog/category/${post.category.toLowerCase().replace(/ /g, '-')}`}
+                className="inline-block py-1.5 hover:underline"
+              >
+                {post.category}
+              </Link>
+            </>
+          )}
+        </nav>
 
-    return (
-        <article className="min-h-screen bg-white dark:bg-black selection:bg-zinc-200 dark:selection:bg-zinc-800">
-            {/* Header */}
-            <header className="pt-32 pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center">
-                <div className="flex justify-center mb-10">
-                    <BlogBreadcrumb items={breadcrumbItems} />
-                </div>
+        <h1 className="mt-4 font-heading text-3xl font-extrabold leading-tight text-[#244C3B] sm:text-4xl">
+          {post.title}
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-[#657367]">{post.excerpt}</p>
+        <p className="mt-4 text-xs font-medium text-[#657367]">
+          <time dateTime={post.date}>{format(new Date(post.date), 'MMMM d, yyyy')}</time>
+          {' · '}
+          {post.author?.name || 'Revozel Team'}
+        </p>
 
-                <div className="flex items-center justify-center gap-4 text-sm font-medium text-zinc-500 mb-8">
-                    <time dateTime={post.date} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-                        {format(new Date(post.date), 'MMMM d, yyyy')}
-                    </time>
-                    <span className="text-zinc-300 dark:text-zinc-700">|</span>
-                    <span className="flex items-center gap-2">
-                        {post.readingTime || '5 min read'}
-                    </span>
-                </div>
+        {post.coverImage && (
+          <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl border border-[#E0E2D6] bg-[#E8F0E6]">
+            <Image src={post.coverImage} alt="" fill priority className="object-cover" sizes="(max-width: 768px) 100vw, 768px" />
+          </div>
+        )}
 
-                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-zinc-900 dark:text-white mb-10 leading-[1.1] tracking-tight text-balance">
-                    {post.title}
-                </h1>
-
-                {post.author && (
-                    <div className="flex items-center justify-center gap-4">
-                        {post.author.picture ? (
-                            <Image
-                                src={post.author.picture}
-                                alt={post.author.name}
-                                width={56}
-                                height={56}
-                                className="rounded-full object-cover border-2 border-white dark:border-zinc-900 shadow-md ring-1 ring-zinc-100 dark:ring-zinc-800"
-                            />
-                        ) : (
-                            <div className="w-14 h-14 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-xl font-bold text-zinc-500 ring-1 ring-zinc-100 dark:ring-zinc-800">
-                                {post.author.name.charAt(0)}
-                            </div>
-                        )}
-                        <div className="text-left">
-                            <p className="text-lg font-semibold text-zinc-900 dark:text-white leading-none mb-1">
-                                {post.author.name}
-                            </p>
-                            <p className="text-sm text-zinc-500 font-medium">
-                                Content Creator
-                            </p>
-                        </div>
-                    </div>
-                )}
-            </header>
-
-            {/* Cover Image */}
-            {post.coverImage && (
-                <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 mb-20 sm:mb-28">
-                    <div className="aspect-[21/9] relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl ring-1 ring-zinc-900/5 dark:ring-white/10 bg-zinc-100 dark:bg-zinc-900">
-                        <Image
-                            src={post.coverImage}
-                            alt={post.title}
-                            fill
-                            className="object-cover"
-                            priority
-                        />
-                    </div>
-                </div>
-            )}
-
-            {/* Main Content Layout */}
-            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pb-32">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 relative">
-                    {/* Share Sidebar (Left) */}
-                    <div className="hidden lg:block lg:col-span-1">
-                        <div className="sticky top-32">
-                            <BlogShare title={post.title} slug={post.slug} />
-                        </div>
-                    </div>
-
-                    {/* Content (Center) */}
-                    <div className="lg:col-span-8 lg:col-start-3">
-                        <div className="prose prose-lg dark:prose-invert prose-zinc max-w-none prose-headings:scroll-mt-24 prose-a:no-underline hover:prose-a:underline prose-img:rounded-xl">
-                            <MDXRemote source={post.content} components={MDXComponents} />
-                        </div>
-
-                        {/* Mobile Share */}
-                        <div className="lg:hidden mt-16 pt-10 border-t border-zinc-100 dark:border-zinc-800">
-                            <div className="flex justify-center">
-                                <BlogShare title={post.title} slug={post.slug} />
-                            </div>
-                        </div>
-
-                        {/* Tags */}
-                        {post.tags && post.tags.length > 0 && (
-                            <div className="mt-20 pt-10 border-t border-zinc-100 dark:border-zinc-800">
-                                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-6">
-                                    Related Topics
-                                </h3>
-                                <div className="flex flex-wrap gap-3">
-                                    {post.tags.map((tag) => (
-                                        <Link
-                                            key={tag}
-                                            href={`/blog/tags/${tag.toLowerCase().replace(/ /g, '-')}`}
-                                            className="px-5 py-2.5 rounded-full bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-sm font-medium border border-zinc-100 dark:border-zinc-800"
-                                        >
-                                            #{tag}
-                                        </Link>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Author Bio */}
-                        {post.author && (
-                            <div className="mt-16 pt-10 border-t border-zinc-100 dark:border-zinc-800">
-                                <BlogAuthor author={post.author} />
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Sidebar (Right) - Empty for now */}
-                    <div className="hidden lg:block lg:col-span-2">
-                        {/* Placeholder for future widgets */}
-                    </div>
-                </div>
-
-                {/* Related Posts */}
-                <div className="mt-32 border-t border-zinc-100 dark:border-zinc-800 pt-20">
-                    <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-12 text-center">
-                        Read Next
-                    </h2>
-                    <RelatedPosts posts={relatedPosts} />
-                </div>
-            </div>
-
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        '@context': 'https://schema.org',
-                        '@type': 'BlogPosting',
-                        headline: post.title,
-                        description: post.excerpt,
-                        image: post.coverImage ? [post.coverImage] : [],
-                        datePublished: post.date,
-                        author: {
-                            '@type': 'Person',
-                            name: post.author?.name || 'GetVik Team',
-                        },
-                    }),
-                }}
-            />
+        <article className="prose prose-slate mt-10 max-w-none prose-headings:font-heading prose-headings:text-[#244C3B] prose-a:text-[#17645F] prose-strong:text-[#24352B]">
+          <MDXRemote source={post.content} components={MDXComponents} />
         </article>
-    );
+
+        {post.tags && post.tags.length > 0 && (
+          <div className="mt-12 border-t border-[#E0E2D6] pt-6">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#657367]">Topics</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/blog/tags/${tag.toLowerCase().replace(/ /g, '-')}`}
+                  className="inline-flex min-h-9 items-center rounded-full border border-[#CDD5C9] bg-[#FFFEFA] px-3 py-1.5 text-xs font-semibold text-[#24352B] hover:bg-[#E8F0E6]"
+                >
+                  #{tag}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {relatedPosts.length > 0 && (
+          <section className="mt-14">
+            <h2 className="font-heading text-xl font-bold text-[#244C3B]">Read next</h2>
+            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {relatedPosts.map((related) => (
+                <RevozelBlogCard key={related.slug} post={related} />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+      <SiteFooter />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: post.title,
+            description: post.excerpt,
+            image: post.coverImage ? [post.coverImage] : [],
+            datePublished: post.date,
+            author: { '@type': 'Organization', name: post.author?.name || 'Revozel Team' },
+          }),
+        }}
+      />
+    </div>
+  );
 }
