@@ -27,7 +27,7 @@
 -- so policies never recurse into RLS-protected tables.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to authenticated, service_role;
+grant usage on schema private to anon, authenticated, service_role;
 
 create or replace function private.is_admin()
 returns boolean language sql stable security definer set search_path = ''
@@ -61,8 +61,23 @@ as $$ select exists (select 1 from public.product_entitlements
                      where product_id = pid and user_id = (select auth.uid())
                        and revoked_at is null) $$;
 
-revoke execute on all functions in schema private from public, anon;
-grant execute on all functions in schema private to authenticated, service_role;
+create or replace function private.order_has_my_product(oid uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.order_items oi
+                     join public.products p on p.id = oi.product_id
+                     join public.creator_profiles cp on cp.id = p.creator_id
+                     where oi.order_id = oid
+                       and cp.user_id = (select auth.uid())) $$;
+
+create or replace function private.is_my_order(oid uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.orders
+                     where id = oid and buyer_id = (select auth.uid())) $$;
+
+-- Helpers only ever read auth.uid()-scoped facts, so anon execute is safe
+-- and required: anon-facing policies call them.
+revoke execute on all functions in schema private from public;
+grant execute on all functions in schema private to anon, authenticated, service_role;
 
 -- ------------------------------------------------------------- signup fix
 -- Phone/OAuth signups may have no email: '' violated the unique constraint
@@ -166,7 +181,8 @@ grant select on public.orders, public.order_items,
 grant insert, update, delete on public.reviews to authenticated;
 grant select, insert on public.support_requests to authenticated;
 grant update (subject, message) on public.support_requests to authenticated;
--- payments + paddle_events: no client grants at all (service role only).
+grant select on public.payments to authenticated; -- policy: admin only
+-- paddle_events: no client grants at all (service role only).
 -- Admin table writes go through the service role / SQL, not client grants,
 -- except the admin policies below on already-granted tables.
 
@@ -247,15 +263,11 @@ create policy product_files_write_own on public.product_files for all
 -- writes are service-role only (verified payment webhooks).
 create policy orders_select on public.orders for select to authenticated
   using (buyer_id = (select auth.uid()) or private.is_admin()
-         or exists (select 1 from public.order_items oi
-                    where oi.order_id = orders.id
-                      and private.owns_product(oi.product_id)));
+         or private.order_has_my_product(id));
 create policy order_items_select on public.order_items for select
   to authenticated
   using (private.owns_product(product_id) or private.is_admin()
-         or exists (select 1 from public.orders o
-                    where o.id = order_items.order_id
-                      and o.buyer_id = (select auth.uid())));
+         or private.is_my_order(order_id));
 create policy entitlements_select on public.product_entitlements for select
   to authenticated
   using (user_id = (select auth.uid()) or private.owns_product(product_id)

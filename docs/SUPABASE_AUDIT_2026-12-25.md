@@ -88,3 +88,21 @@ disposable Postgres — that is step 2 of the execution plan below.
 
 Rollback: 0003 is additive (no data destruction). Worst case, policies/grants
 can be dropped and re-applied; tables/data from 0001/0002 are untouched.
+
+## Disposable-DB verification (25 Dec 2026, owner-approved Option 1)
+
+Embedded throwaway Postgres with Supabase bootstrap simulated (anon /
+authenticated / service_role roles, auth + storage schemas, auth.uid()).
+Migrations 0001 -> 0002 -> 0003 applied in order from an empty database.
+49 checks, realistic seller/buyer/admin/other accounts: **49/49 pass**
+after fixing three bugs the first run caught (anon helper execute grants,
+orders<->order_items policy recursion via definer helpers, admin payments
+grant). Covered: anon catalogue visibility (draft hidden), buyer own
+orders/items/entitlements, storage_key column denial, role-escalation
+denied on profiles and users, seller ownership + self-verify denial,
+admin reads, payments/paddle_events privacy, entitled-only reviews,
+private bucket + direct storage denial, duplicate/email-less signup,
+RLS on every table, explicit grants. Harness shims (not migration
+changes): pgcrypto extension line skipped (core gen_random_uuid),
+storage.objects select grant mimicking Supabase defaults.
+Real project untouched; applying there needs separate owner approval.
