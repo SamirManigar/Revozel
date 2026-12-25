@@ -75,9 +75,20 @@ as $$ select exists (select 1 from public.orders
                      where id = oid and buyer_id = (select auth.uid())) $$;
 
 -- Helpers only ever read auth.uid()-scoped facts, so anon execute is safe
--- and required: anon-facing policies call them.
-revoke execute on all functions in schema private from public;
-grant execute on all functions in schema private to anon, authenticated, service_role;
+-- and required: anon-facing policies call them. Explicit per-function
+-- grants only (no blanket ALL FUNCTIONS): future private functions are
+-- not exposed by default. touch_updated_at is deliberately excluded.
+revoke execute on all functions in schema private from public, anon, authenticated;
+grant execute on function
+  private.is_admin(),
+  private.my_creator_id(),
+  private.creator_has_published_store(uuid),
+  private.owns_product(uuid),
+  private.product_is_public(uuid),
+  private.has_entitlement(uuid),
+  private.order_has_my_product(uuid),
+  private.is_my_order(uuid)
+to anon, authenticated, service_role;
 
 -- ------------------------------------------------------------- signup fix
 -- Phone/OAuth signups may have no email: '' violated the unique constraint
@@ -169,8 +180,13 @@ grant insert (user_id, handle, display_name, headline, bio, about, location,
               skills, specialties, socials),
       delete on public.creator_profiles to authenticated;
 grant insert, update, delete on public.stores,
-  public.products, public.product_versions, public.course_modules,
-  public.course_lessons to authenticated;
+  public.products, public.product_versions, public.course_modules
+  to authenticated;
+-- course_lessons writes: metadata only. video_storage_key is set
+-- server-side after upload and is never client-readable or writable.
+grant insert (module_id, title, duration_seconds, is_preview, sort_order),
+      update (module_id, title, duration_seconds, is_preview, sort_order),
+      delete on public.course_lessons to authenticated;
 -- product_files: storage_key/bucket stay server-side only
 -- rows are created server-side after upload (storage_key is server-only)
 grant select (id, product_id, file_name, mime_type, size_bytes, created_at),

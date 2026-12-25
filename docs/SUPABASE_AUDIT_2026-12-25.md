@@ -68,8 +68,9 @@ Verified via Vercel connector 25 Dec 2026 (after initial report):
 - `updated_at` triggers + FK indexes.
 
 Validated: all three migrations parse with a real PostgreSQL parser
-(pglast, 105 statements in 0003). NOT yet runtime-tested against a live or
-disposable Postgres — that is step 2 of the execution plan below.
+(pglast), and runtime-verified against a disposable Postgres — see
+"Disposable-DB verification" below (49/49, later extended). Still not
+applied to, or tested against, the live project.
 
 ## Execution plan (after owner approval)
 
@@ -95,6 +96,7 @@ Embedded throwaway Postgres with Supabase bootstrap simulated (anon /
 authenticated / service_role roles, auth + storage schemas, auth.uid()).
 Migrations 0001 -> 0002 -> 0003 applied in order from an empty database.
 49 checks, realistic seller/buyer/admin/other accounts: **49/49 pass**
+(extended to 55/55 in the final permission audit below)
 after fixing three bugs the first run caught (anon helper execute grants,
 orders<->order_items policy recursion via definer helpers, admin payments
 grant). Covered: anon catalogue visibility (draft hidden), buyer own
@@ -106,3 +108,17 @@ RLS on every table, explicit grants. Harness shims (not migration
 changes): pgcrypto extension line skipped (core gen_random_uuid),
 storage.objects select grant mimicking Supabase defaults.
 Real project untouched; applying there needs separate owner approval.
+
+## Final permission audit (25 Dec 2026, owner review)
+
+Two tightenings applied to 0003 before any real-project apply:
+1. Blanket `GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA private` replaced
+   with explicit per-function EXECUTE grants for the eight policy helpers
+   only; `touch_updated_at` and any future private function stay unexposed.
+2. `course_lessons` INSERT/UPDATE changed from table-level to column-level
+   (module_id, title, duration_seconds, is_preview, sort_order):
+   `video_storage_key` is now neither client-readable nor client-writable;
+   it is set server-side after upload.
+Disposable suite extended with seller lesson-key tests (read/insert/update
+denied, metadata insert/update/delete works) and re-run from an empty
+database: **55/55 pass**, all prior role tests unchanged.
