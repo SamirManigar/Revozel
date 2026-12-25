@@ -122,3 +122,24 @@ Two tightenings applied to 0003 before any real-project apply:
 Disposable suite extended with seller lesson-key tests (read/insert/update
 denied, metadata insert/update/delete works) and re-run from an empty
 database: **55/55 pass**, all prior role tests unchanged.
+
+## Visibility-policy audit (25 Dec 2026, owner review)
+
+1. **Unlisted products were discoverable**: `products_select` allowed
+   `visibility <> 'draft'`, so anonymous marketplace queries returned
+   `published_unlisted` rows. RLS cannot distinguish a listing query from
+   a direct-URL lookup, so the policy now allows only
+   `published_listed` (plus owner/entitled/admin), and direct product
+   pages resolve by exact slug via `public.get_product_by_slug(text)`
+   (security definer, drafts never returned). Unlisted = reachable by
+   link, undiscoverable by browsing. `private.product_is_public` now
+   means listed-only, which also tightens product_versions/course_modules;
+   entitled buyers keep access to unlisted purchases.
+2. **Draft-course preview lessons were public**: `course_lessons_select`
+   allowed `is_preview` regardless of parent visibility. Preview now
+   requires the parent product to be published_listed; owner/entitled/
+   admin paths unchanged.
+Negative tests added (anon marketplace excludes unlisted, RPC returns
+unlisted by slug but never draft, draft preview hidden, published
+preview visible, seller/entitled access retained). Full suite re-run
+from an empty disposable database: **62/62 pass**.

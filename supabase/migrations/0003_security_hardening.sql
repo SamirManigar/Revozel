@@ -50,10 +50,13 @@ as $$ select exists (select 1 from public.products p
                      join public.creator_profiles cp on cp.id = p.creator_id
                      where p.id = pid and cp.user_id = (select auth.uid())) $$;
 
+-- "Public" means discoverable: published AND listed. published_unlisted
+-- products are direct-link only (see get_product_by_slug below) and must
+-- never surface in marketplace/listing queries.
 create or replace function private.product_is_public(pid uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.products
-                     where id = pid and visibility <> 'draft') $$;
+                     where id = pid and visibility = 'published_listed') $$;
 
 create or replace function private.has_entitlement(pid uuid)
 returns boolean language sql stable security definer set search_path = ''
@@ -250,7 +253,9 @@ create policy stores_write_own on public.stores for all to authenticated
   with check (creator_id = private.my_creator_id());
 
 create policy products_select on public.products for select to anon, authenticated
-  using (visibility <> 'draft' or creator_id = private.my_creator_id()
+  using (visibility = 'published_listed'
+         or creator_id = private.my_creator_id()
+         or private.has_entitlement(id)
          or private.is_admin());
 create policy products_write_own on public.products for all to authenticated
   using (creator_id = private.my_creator_id())
@@ -262,7 +267,7 @@ create policy categories_select on public.product_categories for select
 create policy product_versions_select on public.product_versions for select
   to anon, authenticated
   using (private.product_is_public(product_id) or private.owns_product(product_id)
-         or private.is_admin());
+         or private.has_entitlement(product_id) or private.is_admin());
 create policy product_versions_write_own on public.product_versions for all
   to authenticated using (private.owns_product(product_id))
   with check (private.owns_product(product_id));
@@ -296,13 +301,16 @@ create policy payments_select_admin on public.payments for select
 create policy course_modules_select on public.course_modules for select
   to anon, authenticated
   using (private.product_is_public(product_id) or private.owns_product(product_id)
-         or private.is_admin());
+         or private.has_entitlement(product_id) or private.is_admin());
 create policy course_modules_write_own on public.course_modules for all
   to authenticated using (private.owns_product(product_id))
   with check (private.owns_product(product_id));
 create policy course_lessons_select on public.course_lessons for select
   to anon, authenticated
-  using (is_preview or private.is_admin()
+  using ((is_preview and exists (select 1 from public.course_modules m
+                                 where m.id = course_lessons.module_id
+                                   and private.product_is_public(m.product_id)))
+         or private.is_admin()
          or exists (select 1 from public.course_modules m
                     where m.id = course_lessons.module_id
                       and (private.owns_product(m.product_id)
@@ -359,3 +367,18 @@ create index if not exists order_items_product_idx on public.order_items(product
 create index if not exists entitlements_product_idx on public.product_entitlements(product_id);
 create index if not exists reviews_product_idx on public.reviews(product_id);
 create index if not exists payouts_creator_idx on public.payouts(creator_id);
+
+-- ------------------------------------------------- direct product URLs
+-- RLS cannot distinguish a marketplace listing query from a direct-URL
+-- lookup, so published_unlisted rows are excluded from the products
+-- SELECT policy entirely. The direct product page resolves by exact slug
+-- through this function instead: unlisted products stay reachable by link
+-- but undiscoverable by browsing/searching the table. Drafts never return.
+create or replace function public.get_product_by_slug(p_slug text)
+returns setof public.products
+language sql stable security definer set search_path = ''
+as $$ select * from public.products
+      where slug = p_slug and visibility <> 'draft' $$;
+revoke execute on function public.get_product_by_slug(text) from public;
+grant execute on function public.get_product_by_slug(text)
+  to anon, authenticated, service_role;
